@@ -11,6 +11,8 @@ TESWA Personal fornisce l’interfaccia per il browser della Tesla.
 
 [Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Chiavi API](personal/README.md#chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
 
+[Sicurezza](SECURITY.md) · [Contribuire](CONTRIBUTING.md) · [Versioni](CHANGELOG.md)
+
 ## Avvertenze prima di installare
 
 > [!WARNING]
@@ -18,6 +20,11 @@ TESWA Personal fornisce l’interfaccia per il browser della Tesla.
 > o sospendere il tuo account. Chi ottiene accesso alla sessione sul server
 > potrebbe leggere i messaggi e inviarne a tuo nome.
 
+- **Valuta l’immagine WAHA prima di collegare WhatsApp.** TESWA scarica
+  `devlikeapro/waha` da Docker Hub. L’immagine può contenere vulnerabilità
+  anche gravi. I manutentori di WAHA gestiscono le correzioni interne
+  all’immagine. TESWA ne configura l’uso e non ne garantisce la sicurezza.
+  Leggi [come proteggere la sessione e segnalare problemi](SECURITY.md).
 - **Proteggi il server.** Sei responsabile della configurazione, degli
   aggiornamenti e degli accessi. Tieni WAHA sulla rete privata e proteggi
   i volumi Docker, le chiavi e i backup. Se sospetti un accesso abusivo,
@@ -29,6 +36,11 @@ TESWA Personal fornisce l’interfaccia per il browser della Tesla.
   da Cloudflare. Quando usi le [funzioni facoltative](personal/README.md#chiavi-api),
   OpenAI può ricevere testi, messaggi o audio e Geoapify le coordinate
   delle posizioni di cui carichi la mappa.
+- **Risorse esterne della UI.** Anche senza chiavi API, il browser può
+  contattare Google Fonts per il carattere Inter e jsDelivr per le immagini
+  Twemoji delle reazioni. Questi servizi ricevono l’indirizzo IP del browser
+  e la richiesta della risorsa. jsDelivr può quindi vedere quale emoji viene
+  caricata.
 - **Usa TESWA solo a veicolo fermo**, in un luogo sicuro e nel rispetto
   delle norme locali.
 
