@@ -1,9 +1,11 @@
 # Cronologia delle versioni
 
-## In sviluppo
+## 1.0.1
 
 - Il wizard aggiorna WAHA da Docker Hub a ogni configurazione confermata
-  su ARM64 e AMD64. Se il download fallisce, conserva la configurazione precedente.
+  con il tag `arm` su ARM64 e `latest` su AMD64, anche se esiste una copia locale.
+- Se il download fallisce, il wizard conserva la configurazione precedente
+  e si ferma prima di riavviare i servizi. Il controllo `--check` resta in sola lettura.
 
 ## 1.0.0
 
