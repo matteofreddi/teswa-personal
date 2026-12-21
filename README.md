@@ -85,15 +85,18 @@ TESWA Personal è un progetto indipendente. WAHA è un’integrazione non uffici
 con WhatsApp. TESWA Personal non è affiliato a Tesla, WhatsApp o Meta.
 Le licenze dei componenti citati si applicano ai rispettivi progetti.
 
-## Licenza per uso personale
+## Licenza
 
-Puoi installare TESWA Personal, modificarlo privatamente e accedere alla tua
-istanza anche da remoto, per uso personale non commerciale. Non puoi rivenderlo
-né offrirlo ad altri come servizio (SaaS), neppure gratuitamente. Queste
-condizioni valgono anche per le versioni modificate.
+TESWA Personal è distribuito con la [GNU Affero General Public License, versione 3](LICENSE)
+(`AGPL-3.0-only`). Puoi usarlo, modificarlo e ridistribuirlo, anche a fini
+commerciali, nel rispetto della licenza.
 
-Consulta la [licenza completa](LICENSE). I componenti di terzi, incluso WAHA,
-mantengono le rispettive licenze.
+Se modifichi TESWA e permetti agli utenti di interagire con la versione
+modificata tramite rete, devi offrire loro in modo ben visibile la possibilità
+di scaricare gratuitamente il codice sorgente corrispondente a quella versione
+(articolo 13). Puoi farlo con un link nell’interfaccia.
+
+I componenti di terzi, incluso WAHA, mantengono le rispettive licenze.
 
 ## Prove e sviluppo
 
