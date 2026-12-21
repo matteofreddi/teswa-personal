@@ -88,6 +88,10 @@ Il programma avvia tre container. Il browser raggiunge la UI attraverso
 `cloudflared`. La UI verifica l'identità e comunica con WAHA sulla rete
 privata di Docker. Non devi aprire porte sul router.
 
+Il wizard verifica su Docker Hub l’ultima immagine WAHA per il tuo server
+a ogni installazione o aggiornamento confermato. Prima di aggiornare
+[proteggi la configurazione e i volumi](personal/README.md#gestione).
+
 ## Integrazione con WAHA
 
 Quando scansioni il QR con WhatsApp, WAHA gestisce la sessione sul tuo server.

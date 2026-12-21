@@ -126,6 +126,12 @@ def save(settings):
                 file.write(f"{name}={value}\n")
             file.flush()
             compose(path, "config", "--quiet")
+            # Refresh only WAHA before replacing a working configuration.
+            try:
+                compose(path, "pull", "--policy", "always", "waha")
+            except subprocess.CalledProcessError:
+                sys.exit("Download di WAHA fallito. Configurazione invariata. "
+                         "Controlla la connessione a Docker Hub e riprova.")
             os.replace(path, CONFIG)
         finally:
             path.unlink(missing_ok=True)
@@ -190,6 +196,13 @@ Avvertenze per TESWA Personal
         sys.exit("Procedura annullata. Nessuna modifica effettuata.")
 
 
+def waha_tag(arch):
+    tags = {"aarch64": "arm", "arm64": "arm", "x86_64": "latest", "amd64": "latest"}
+    if arch not in tags:
+        sys.exit("Serve un motore Docker Linux ARM64 o AMD64.")
+    return tags[arch]
+
+
 def main():
     parser = argparse.ArgumentParser(description="TESWA Personal con Cloudflare Tunnel e Access")
     parser.add_argument("--local", action="store_true", help="Solo su questo host, senza Cloudflare")
@@ -206,10 +219,7 @@ def main():
         if not major or int(major.group()) < 28:
             sys.exit("Per la modalità locale usa Docker Engine 28 o successivo.")
     arch = subprocess.check_output(["docker", "info", "--format", "{{.Architecture}}"], text=True).strip()
-    tags = {"aarch64": "arm", "arm64": "arm", "x86_64": "latest", "amd64": "latest"}
-    if arch not in tags:
-        sys.exit("Serve un motore Docker Linux ARM64 o AMD64.")
-    tag = tags[arch] + "-2026.11.1"
+    tag = waha_tag(arch)
     old = {}
     if CONFIG.is_file():
         if CONFIG.is_symlink():
@@ -243,6 +253,7 @@ def main():
         sys.exit("Cambio proprietario bloccato. Scollega il dispositivo da WhatsApp prima di creare una nuova installazione.")
     url = LOCAL_URL if LOCAL else "https://" + settings["PERSONAL_HOST"]
     print(f"Progetto {PROJECT} · {arch} · {url}")
+    print(f"Verrà scaricata l’ultima immagine devlikeapro/waha:{tag} da Docker Hub.")
     if input(f"Salvare in personal/{CONFIG.name} e avviare i servizi? [s/N] ").strip().lower() != "s":
         return
     save(settings)

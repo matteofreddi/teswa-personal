@@ -208,6 +208,13 @@ Esegui questi comandi dalla radice del progetto.
 | Fermare i servizi conservando i volumi | `docker compose -p teswa-personal -f personal/compose.yaml stop` |
 | Riavviare i servizi | `docker compose -p teswa-personal -f personal/compose.yaml up -d` |
 
+A ogni installazione o riconfigurazione confermata, anche con `--local`,
+il wizard aggiorna WAHA da Docker Hub usando il tag `arm` su ARM64 o `latest`
+su AMD64. Serve una connessione anche se l’immagine è già presente.
+Se il download fallisce, la procedura si ferma prima di sostituire la
+configurazione o riavviare i servizi. Il comando `--check` non scarica immagini.
+Per aggiornare WAHA avvia di nuovo il wizard nella stessa modalità.
+
 Al secondo avvio Invio mantiene i valori salvati. Per disattivare un servizio
 facoltativo inserisci `-` nel campo della sua chiave. Conserva una copia protetta
 di `personal/.env` e dei volumi `teswa-personal_sessions` e `teswa-personal_media`.

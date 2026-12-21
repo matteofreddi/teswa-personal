@@ -50,6 +50,7 @@ e riesegui i controlli della tua modalità. Non è previsto un calendario
 di correzioni per le versioni precedenti.
 
 Dependabot controlla ogni settimana npm, GitHub Actions, Dockerfile e Compose.
-Il tag WAHA viene scelto da `install.py` in base all’architettura e va
-verificato manualmente per ARM64 e AMD64. L’audit npm riguarda le dipendenze
-della UI. Non analizza i pacchetti delle immagini Docker.
+Il wizard aggiorna WAHA dai tag mobili `arm` e `latest`. I contenuti possono
+cambiare tra due esecuzioni anche a parità di versione di TESWA. Verifica
+le note di rilascio di WAHA e conserva un backup prima di aggiornare.
+L’audit npm riguarda le dipendenze della UI. Non analizza i pacchetti delle immagini Docker.

@@ -1,5 +1,10 @@
 # Cronologia delle versioni
 
+## In sviluppo
+
+- Il wizard aggiorna WAHA da Docker Hub a ogni configurazione confermata
+  su ARM64 e AMD64. Se il download fallisce, conserva la configurazione precedente.
+
 ## 1.0.0
 
 Prima versione di TESWA Personal per un singolo account WhatsApp su un server

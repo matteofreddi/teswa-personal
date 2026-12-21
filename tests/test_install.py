@@ -54,6 +54,47 @@ class InstallTests(unittest.TestCase):
                     self.assertEqual("Avvertenze per TESWA" in output.getvalue(), ask.called)
                     self.assertFalse(list((self.root / "personal").glob(".env*")))
 
+    def test_check_does_not_update_waha(self):
+        for mode in ([], ["--local"]):
+            with self.subTest(mode=mode), patch.object(sys, "argv", ["install.py", "--check"] + mode):
+                config = self.root / "personal" / (".env.local" if mode else ".env")
+                original = f"PERSONAL_WAHA_KEY={secrets.token_hex(32)}\nPERSONAL_WAHA_TAG=previous\n"
+                config.write_text(original)
+                info = ["28.0.0", "arm64"] if mode else ["amd64"]
+                with patch("subprocess.check_output", side_effect=info), \
+                     patch("subprocess.run") as calls, \
+                     patch("builtins.input", side_effect=AssertionError), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    app = runpy.run_path(str(self.script))
+                    with patch.dict(app["main"].__globals__, verify=lambda old: None):
+                        app["main"]()
+                self.assertEqual(config.read_text(), original)
+                self.assertEqual([c.args[0][-1] for c in calls.call_args_list],
+                                 ["version", "--version", "ps"])
+
+    def test_waha_tag(self):
+        tag = runpy.run_path(str(self.script))["waha_tag"]
+        for arch in ("aarch64", "arm64"):
+            self.assertEqual(tag(arch), "arm")
+        for arch in ("x86_64", "amd64"):
+            self.assertEqual(tag(arch), "latest")
+        with self.assertRaises(SystemExit):
+            tag("armv7")
+
+    def test_failed_pull_keeps_old_settings(self):
+        for mode in ([], ["--local"]):
+            with self.subTest(mode=mode), patch.object(sys, "argv", ["install.py"] + mode):
+                app = runpy.run_path(str(self.script))
+                config = app["CONFIG"]
+                config.write_text("previous")
+                failure = subprocess.CalledProcessError(1, ["docker", "compose", "pull"])
+                with patch("subprocess.run", side_effect=[None, failure]), \
+                     self.assertRaisesRegex(SystemExit, "Download di WAHA fallito"):
+                    app["save"]({"PERSONAL_WAHA_TAG": "arm"})
+                self.assertEqual(config.read_text(), "previous")
+                self.assertFalse([p for p in config.parent.glob(".env.*")
+                                  if p.name != ".env.local"])
+
     def test_compose(self):
         for mode in ([], ["--local"]):
             with self.subTest(mode=mode), patch.object(sys, "argv", ["install.py"] + mode):
@@ -67,7 +108,19 @@ class InstallTests(unittest.TestCase):
                                     PERSONAL_EMAIL="demo@example.org", PERSONAL_TEAM="demo",
                                     PERSONAL_AUD=secrets.token_hex(32),
                                     PERSONAL_TUNNEL_TOKEN="example")
-                app["save"](settings)
+                # Run real Compose validation without pulling images in unit tests.
+                run = subprocess.run
+                def run_offline(cmd, **kwargs):
+                    if "pull" in cmd:
+                        self.assertEqual(cmd[-4:], ["pull", "--policy", "always", "waha"])
+                        return subprocess.CompletedProcess(cmd, 0)
+                    return run(cmd, **kwargs)
+
+                with patch("subprocess.run", side_effect=run_offline) as calls:
+                    app["save"](settings)
+                self.assertEqual(calls.call_count, 2)
+                self.assertIn("config", calls.call_args_list[0].args[0])
+                self.assertIn("pull", calls.call_args_list[1].args[0])
                 config = app["CONFIG"]
                 self.assertEqual(stat.S_IMODE(config.stat().st_mode), 0o600)
                 data = json.loads(subprocess.check_output([
