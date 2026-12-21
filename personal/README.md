@@ -16,7 +16,7 @@ restare acceso per poterlo raggiungere dall'auto.
 |---|---|
 | `cloudflared` | Apre una connessione in uscita verso Cloudflare e inoltra le richieste a `http://ui:3001`. |
 | `ui` | Verifica il token Access e l'email, mostra TESWA e contatta WAHA. |
-| `waha` | Gestisce la sessione WhatsApp e conserva sessione e media nei volumi Docker. |
+| `waha` | [WAHA (WhatsApp HTTP API)](../README.md#integrazione-con-waha) gestisce la sessione WhatsApp e conserva sessione e media nei volumi Docker. |
 
 Il Compose usa due reti e zero porte pubblicate sull'host. Solo la UI è
 collegata a entrambe. Il router di casa può mantenere chiuse le porte in ingresso.

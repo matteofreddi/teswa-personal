@@ -5,7 +5,11 @@ Ogni installazione serve una persona e un account WhatsApp. Il server conserva
 sessione e media nei volumi Docker. Puoi usare chat, vocali, foto, reazioni
 e link alle posizioni. Le funzioni OpenAI e le anteprime Geoapify sono facoltative.
 
-[Installazione](personal/README.md) · [Chiavi API](personal/README.md#chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
+Il collegamento a WhatsApp è possibile grazie a **[WAHA (WhatsApp HTTP API)](https://waha.devlike.pro/)**,
+un progetto di [DevLikeAPRO e dei suoi collaboratori](https://github.com/devlikeapro/waha).
+TESWA Personal fornisce l’interfaccia per il browser della Tesla.
+
+[Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Chiavi API](personal/README.md#chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
 
 ## Dalla Home alla prima risposta
 
@@ -45,6 +49,41 @@ Se hai già scaricato il progetto, esegui nella cartella che contiene questo fil
 Il programma avvia tre container. Il browser raggiunge la UI attraverso
 `cloudflared`. La UI verifica l'identità e comunica con WAHA sulla rete
 privata di Docker. Non devi aprire porte sul router.
+
+## Integrazione con WAHA
+
+Quando scansioni il QR con WhatsApp, WAHA gestisce la sessione sul tuo server.
+Quando apri una chat, TESWA richiede i messaggi a WAHA tramite la sua API HTTP.
+Anche l’invio di testo, vocali, foto e reazioni passa da questa API.
+
+```text
+Browser della Tesla → Cloudflare Access e Tunnel → TESWA → WAHA → WhatsApp
+```
+
+In modalità locale il browser raggiunge direttamente TESWA. In entrambe le
+modalità Docker Compose scarica l’immagine di WAHA e la avvia in un container
+separato. TESWA contatta `http://waha:3000` sulla rete interna Docker. La
+procedura genera la chiave di WAHA in automatico. Lascia la porta di WAHA
+interna e configura il tunnel solo verso la UI.
+
+### Crediti e riferimenti
+
+- **WAHA** di [DevLikeAPRO](https://github.com/devlikeapro) e collaboratori.
+  [Codice sorgente](https://github.com/devlikeapro/waha) ·
+  [Licenza Apache 2.0 del progetto](https://github.com/devlikeapro/waha/blob/core/LICENSE) ·
+  [Documentazione](https://waha.devlike.pro/) ·
+  [API interattiva di esempio](https://waha.devlike.pro/swagger) ·
+  [Immagine Docker](https://hub.docker.com/r/devlikeapro/waha).
+  Per i dettagli dell’integrazione consulta [i servizi Docker](personal/services.yaml)
+  e [il server di TESWA](ui/server.js). Usa solo dati fittizi nella demo pubblica.
+- **[Twemoji](https://github.com/jdecked/twemoji)** di Twitter e collaboratori,
+  mantenuto dalla comunità. Le reazioni usano le immagini SVG originali
+  della versione 15.1.0 tramite jsDelivr, con licenza
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+TESWA Personal è un progetto indipendente. WAHA è un’integrazione non ufficiale
+con WhatsApp. TESWA Personal non è affiliato a Tesla, WhatsApp o Meta.
+Le licenze dei componenti citati si applicano ai rispettivi progetti.
 
 ## Prove e sviluppo
 
