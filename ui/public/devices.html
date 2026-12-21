@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TESWA — Diagnostica camera/mic</title>
+  <style>
+    body { margin: 0; padding: 28px; background: #0D0D0D; color: #fff;
+           font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 20px; }
+    h1 { font-size: 1.3em; margin: 0 0 6px; }
+    .sub { color: rgba(255,255,255,0.55); margin-bottom: 22px; font-size: 0.85em; }
+    section { background: #1C1C1E; border: 1px solid rgba(255,255,255,0.09);
+              border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+    h2 { font-size: 1em; margin: 0 0 10px; color: rgba(255,255,255,0.75); }
+    .ok   { color: #66BB6A; font-weight: 600; }
+    .bad  { color: #EF9A9A; font-weight: 600; }
+    .warn { color: #FFCC4D; font-weight: 600; }
+    ul { margin: 8px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+    code { background: #2C2C2E; padding: 2px 8px; border-radius: 8px; font-size: 0.85em; }
+    button { border: none; border-radius: 14px; background: #E31937; color: #fff;
+             font: inherit; font-weight: 600; padding: 14px 26px; cursor: pointer; margin-right: 12px; }
+    button.gray { background: #3A3A3C; }
+    #cam-preview { display: none; width: 320px; max-width: 100%; border-radius: 14px; margin-top: 12px; }
+    .hint { font-size: 0.8em; color: rgba(255,255,255,0.55); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Diagnostica camera / microfono</h1>
+  <div class="sub" id="ua">…</div>
+
+  <section>
+    <h2>1 · Dispositivi visti dal browser (enumerateDevices)</h2>
+    <div id="devices">Analisi in corso…</div>
+    <div class="hint">Se non compare nessun <code>videoinput</code>, la camera non è proprio esposta al
+      browser: su infotainment Intel è così per limite hardware dichiarato da Tesla (serve AMD Ryzen).</div>
+  </section>
+
+  <section>
+    <h2>2 · Prova microfono</h2>
+    <button class="gray" id="btn-mic">Prova microfono</button>
+    <span id="mic-result"></span>
+  </section>
+
+  <section>
+    <h2>3 · Prova camera</h2>
+    <button id="btn-cam">Prova camera</button>
+    <span id="cam-result"></span>
+    <video id="cam-preview" autoplay playsinline muted></video>
+    <div class="hint">Significato errori: <code>NotFoundError</code> = nessuna camera esposta (Intel / update
+      mancante) · <code>NotAllowedError</code> = permesso negato (prompt o impostazione privacy camera abitacolo)
+      · <code>NotReadableError</code> = camera occupata da altro.</div>
+  </section>
+
+  <script>
+    document.getElementById('ua').textContent = navigator.userAgent;
+
+    async function listDevices() {
+      const el = document.getElementById('devices');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        el.innerHTML = '<span class="bad">mediaDevices non disponibile in questo browser</span>';
+        return;
+      }
+      try {
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        if (!devs.length) { el.innerHTML = '<span class="warn">Nessun dispositivo riportato</span>'; return; }
+        const counts = { audioinput: 0, videoinput: 0, audiooutput: 0 };
+        const rows = devs.map(d => {
+          counts[d.kind] = (counts[d.kind] || 0) + 1;
+          return `<li><code>${d.kind}</code> ${d.label || '(etichetta nascosta finché non dai il permesso)'}</li>`;
+        }).join('');
+        const cam = counts.videoinput
+          ? `<span class="ok">${counts.videoinput} camera rilevata/e</span>`
+          : '<span class="bad">NESSUNA camera esposta al browser</span>';
+        const mic = counts.audioinput
+          ? `<span class="ok">${counts.audioinput} microfono/i</span>`
+          : '<span class="bad">nessun microfono</span>';
+        el.innerHTML = `${cam} · ${mic}<ul>${rows}</ul>`;
+      } catch (e) {
+        el.innerHTML = `<span class="bad">${e.name}: ${e.message}</span>`;
+      }
+    }
+    listDevices();
+
+    async function probe(kind, resultEl, after) {
+      const el = document.getElementById(resultEl);
+      el.innerHTML = '…';
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(
+          kind === 'video' ? { video: { facingMode: 'user' } } : { audio: true });
+        el.innerHTML = '<span class="ok">FUNZIONA ✓</span>';
+        if (after) after(stream);
+        else stream.getTracks().forEach(t => t.stop());
+        listDevices(); // col permesso concesso compaiono anche le etichette
+      } catch (e) {
+        el.innerHTML = `<span class="bad">${e.name}</span> — ${e.message || '(nessun dettaglio)'}`;
+      }
+    }
+    document.getElementById('btn-mic').addEventListener('click', () => probe('audio', 'mic-result'));
+    document.getElementById('btn-cam').addEventListener('click', () => probe('video', 'cam-result', (stream) => {
+      const v = document.getElementById('cam-preview');
+      v.style.display = 'block';
+      v.srcObject = stream; // lasciala attiva per vedere l'anteprima; si spegne chiudendo la pagina
+    }));
+  </script>
+</body>
+</html>

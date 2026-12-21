@@ -1,0 +1,16 @@
+.env
+.env.*
+*.env
+*.env.*
+*.pem
+*.key
+*.p12
+*.log
+*.bak*
+.DS_Store
+node_modules/
+__pycache__/
+.cache/
+cache/
+sessions/
+secrets/

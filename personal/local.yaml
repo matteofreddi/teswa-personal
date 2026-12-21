@@ -1,0 +1,20 @@
+name: teswa-personal-local
+
+services:
+  waha:
+    extends: {file: services.yaml, service: waha}
+
+  ui:
+    extends: {file: services.yaml, service: ui}
+    environment:
+      PERSONAL_ACCESS: local
+      PERSONAL_PASSWORD: ${PERSONAL_PASSWORD:?Esegui ./install.py --local}
+    ports:
+      - "127.0.0.1:3001:3001"
+
+networks:
+  frontend:
+  backend:
+volumes:
+  sessions:
+  media:

@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log
+.git
+cache
+test
+.env*
+*.bak*
+.DS_Store

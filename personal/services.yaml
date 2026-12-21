@@ -1,0 +1,49 @@
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  waha:
+    <<: *service
+    image: devlikeapro/waha:${PERSONAL_WAHA_TAG:?Esegui ./install.py}
+    shm_size: 1gb
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+      WAHA_API_KEY: ${PERSONAL_WAHA_KEY:?Chiave WAHA mancante}
+      WAHA_DASHBOARD_ENABLED: "false"
+      WHATSAPP_SWAGGER_ENABLED: "false"
+      WAHA_PRINT_QR: "false"
+      WAHA_LOG_LEVEL: warn
+    volumes:
+      - sessions:/app/.sessions
+      - media:/app/.media
+    networks: [backend]
+
+  ui:
+    <<: *service
+    build:
+      context: ../ui
+      dockerfile: Dockerfile.personal
+      additional_contexts:
+        teswa_assets: ../assets
+    environment:
+      NODE_ENV: production
+      TESWA_MODE: personal
+      SESSION_NAME: default
+      WAHA_API: http://waha:3000
+      WAHA_API_KEY: ${PERSONAL_WAHA_KEY:?Chiave WAHA mancante}
+      TTS_API_KEY: ${PERSONAL_OPENAI:-}
+      GEOAPIFY_API_KEY: ${PERSONAL_GEOAPIFY:-}
+    networks: [frontend, backend]
+    depends_on: [waha]
+    healthcheck:
+      test: ["CMD", "node", "health.js"]
+      interval: 30s
+      start_period: 90s
+      start_interval: 5s
+      timeout: 12s
+      retries: 3
