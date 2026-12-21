@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import warnings
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent / "personal"
@@ -24,13 +25,16 @@ LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 HOST = rf"(?:{LABEL}\.)+[a-z]{{2,63}}"
 
 
+QUIET = False
+
+
 def compose(config, *args):
     # Avoid inheriting settings from another TESWA installation.
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("PERSONAL_", "COMPOSE_"))}
     subprocess.run(["docker", "compose", "-p", PROJECT,
                     "--env-file", str(config), "-f", MANIFEST, *args],
-                   cwd=ROOT, env=env, check=True)
+                   cwd=ROOT, env=env, check=True, capture_output=QUIET)
 
 
 def ask(label, pattern, default=""):
@@ -42,12 +46,22 @@ def ask(label, pattern, default=""):
         print("Formato non valido. Ricontrolla il valore.")
 
 
+def hidden(prompt):
+    # getpass must never fall back to echoing input.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        try:
+            return getpass.getpass(prompt)
+        except getpass.GetPassWarning:
+            sys.exit("Serve un terminale con inserimento nascosto.")
+
+
 def secret(label, old="", optional=False):
     hint = "Invio mantiene il valore" if old else "Invio per saltare" if optional else "obbligatorio"
     if optional and old:
         hint += ", - per disattivare"
     while True:
-        value = getpass.getpass(f"{label} ({hint}) > ").strip()
+        value = hidden(f"{label} ({hint}) > ").strip()
         if not value and (optional or old):
             return old
         if optional and value == "-":
@@ -102,7 +116,7 @@ def configure_local(old, tag):
         password = secret("Password locale per teswa", old.get("PERSONAL_PASSWORD", ""))
         if password == old.get("PERSONAL_PASSWORD"):
             break
-        if len(password) <= 128 and password == getpass.getpass("Ripeti la password > "):
+        if len(password) <= 128 and password == hidden("Ripeti la password > "):
             break
         print("Password troppo lunga o diversa dalla conferma.")
     return {"PERSONAL_PASSWORD": password, **features(old, tag)}
@@ -173,7 +187,8 @@ def verify(settings):
         redirect = urlsplit(response.stdout)
         if (response.returncode == 0 and redirect.scheme == "https" and
                 redirect.hostname == team and redirect.path.startswith("/cdn-cgi/access/login/")):
-            print(f"Access risponde. Apri {url}, entra con il PIN e abbina il QR da WhatsApp → Dispositivi collegati.")
+            if not QUIET:
+                print(f"Access risponde. Apri {url}, entra con il PIN e abbina il QR da WhatsApp → Dispositivi collegati.")
             return
     sys.exit("Access non verificato. Controlla tunnel, DNS, policy e route, poi ripeti ./install.py --check.")
 
@@ -204,10 +219,22 @@ def waha_tag(arch):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="TESWA Personal con Cloudflare Tunnel e Access")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="TESWA Personal con Cloudflare Tunnel e Access")
     parser.add_argument("--local", action="store_true", help="Solo su questo host, senza Cloudflare")
-    parser.add_argument("--check", action="store_true", help="Verifica i servizi senza modificarli")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--check", action="store_true", help="Verifica i servizi senza modificarli")
+    actions.add_argument("--doctor", action="store_true", help="Controlla i prerequisiti")
+    actions.add_argument("--plan", action="store_true", help="Mostra il piano senza modifiche")
+    actions.add_argument("--auto", action="store_true", help="Prima installazione assistita")
+    actions.add_argument("--backup", action="store_true", help="Salva configurazione, immagini e volumi")
+    actions.add_argument("--update", action="store_true", help="Aggiorna dai file presenti con backup")
+    actions.add_argument("--rollback", metavar="ID", help="Ripristina immagini e configurazione")
+    parser.add_argument("--config", type=Path, help="Parametri JSON non segreti per --auto o --plan")
+    parser.add_argument("--json", action="store_true", help="Risultato strutturato su stdout")
     args = parser.parse_args()
+    if args.json or args.config or args.auto or args.plan or args.doctor or args.backup or args.update or args.rollback is not None:
+        from assisted import run
+        return run(sys.modules[__name__], args)
     if not args.check:
         confirm_warnings()
     print("TESWA Personal · " + ("Locale" if LOCAL else "Cloudflare Tunnel + Access"))

@@ -28,17 +28,46 @@ jobs:
           npm audit --omit=dev --audit-level=high
       - name: Installazione e configurazioni Compose
         run: python3 -m unittest discover -s tests -v
-      - name: Avvio locale di UI e WAHA senza abbinamento
+      - name: Installazione assistita, aggiornamento e ripristino senza abbinamento
         run: |
+          python3 install.py --local --doctor --json
+          python3 install.py --local --plan --json
           python3 - --local <<'PY'
+          import contextlib
+          import io
+          import json
           import secrets
+          import sys
           from unittest.mock import patch
           import install
           assert install.LOCAL and not install.CONFIG.exists()
-          password = secrets.token_hex(24)
-          with patch("sys.stdin.isatty", return_value=True), \
-               patch("builtins.input", side_effect=["s", "s"]), \
-               patch("getpass.getpass", side_effect=[password, password, "", ""]):
-              install.main()
+
+          def simulate(*action):
+              out, err = io.StringIO(), io.StringIO()
+              err.isatty = lambda: True
+              password = secrets.token_hex(24)
+              with patch.object(sys, "argv", ["install.py", "--local", "--json", *action]), \
+                   patch("sys.stdin.isatty", return_value=True), \
+                   contextlib.redirect_stderr(err), contextlib.redirect_stdout(out), \
+                   patch("builtins.input", side_effect=["s", "s"]), \
+                   patch("getpass.getpass", side_effect=[password, password, "", ""]):
+                  try:
+                      install.main()
+                  except SystemExit:
+                      print(out.getvalue(), file=sys.__stdout__)
+                      raise
+              result = json.loads(out.getvalue())
+              assert result["ok"] and password not in out.getvalue()
+              print(result["action"], result["stage"])
+              return result
+
+          simulate("--auto")
+          original = install.CONFIG.read_bytes()
+          backup = simulate("--backup")
+          updated = simulate("--update")
+          assert updated["backup"] != backup["backup"]
+          simulate("--rollback", updated["backup"])
+          assert install.CONFIG.read_bytes() == original
           PY
+          python3 install.py --local --check --json
           python3 install.py --local --check

@@ -1,0 +1,6 @@
+{
+  "host": "auto.example.org",
+  "email": "owner@example.org",
+  "team": "example",
+  "audience": "REPLACE_WITH_ACCESS_AUD"
+}
