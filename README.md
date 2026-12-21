@@ -11,6 +11,32 @@ TESWA Personal fornisce l’interfaccia per il browser della Tesla.
 
 [Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Chiavi API](personal/README.md#chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
 
+## Avvertenze prima di installare
+
+> [!WARNING]
+> TESWA usa WAHA, un’integrazione non ufficiale. WhatsApp potrebbe limitare
+> o sospendere il tuo account. Chi ottiene accesso alla sessione sul server
+> potrebbe leggere i messaggi e inviarne a tuo nome.
+
+- **Proteggi il server.** Sei responsabile della configurazione, degli
+  aggiornamenti e degli accessi. Tieni WAHA sulla rete privata e proteggi
+  i volumi Docker, le chiavi e i backup. Se sospetti un accesso abusivo,
+  scollega la sessione da **Dispositivi collegati** in WhatsApp.
+- **Prevedi la perdita di dati.** Errori, guasti o accessi abusivi possono
+  causare la perdita o la divulgazione di messaggi e media. TESWA non
+  sostituisce un backup di WhatsApp.
+- **Considera dove passano i dati.** In modalità remota il traffico passa
+  da Cloudflare. Quando usi le [funzioni facoltative](personal/README.md#chiavi-api),
+  OpenAI può ricevere testi, messaggi o audio e Geoapify le coordinate
+  delle posizioni di cui carichi la mappa.
+- **Usa TESWA solo a veicolo fermo**, in un luogo sicuro e nel rispetto
+  delle norme locali.
+
+Il software è fornito così com’è, senza garanzie di funzionamento, sicurezza
+o continuità del servizio. Le esclusioni di garanzia e le limitazioni di
+responsabilità previste dagli articoli 15–17 della [AGPL](LICENSE) valgono
+nei limiti consentiti dalla legge applicabile.
+
 ## Dalla Home alla prima risposta
 
 ![Home di TESWA con quattro messaggi nei gruppi, tre individuali e sette in totale](docs/home.png)

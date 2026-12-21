@@ -7,6 +7,12 @@ Esegui i comandi dalla cartella che contiene `install.py`, con il motore Docker 
 
 [Chiavi API](#chiavi-api) · [Come usare TESWA](#come-usare-teswa) · [Gestione](#gestione) · [Prova locale](#uso-locale-senza-cloudflare)
 
+Prima di configurare o aggiornare TESWA, leggi le
+[avvertenze](../README.md#avvertenze-prima-di-installare). Sia in locale sia
+con Cloudflare, digita `s` e premi Invio per confermare di averle comprese.
+Premendo solo Invio interrompi la procedura senza modifiche. Il controllo
+`--check` non richiede conferma.
+
 ## Uso in auto con Cloudflare
 
 L'installazione serve una persona e un account WhatsApp. Il server deve

@@ -172,11 +172,31 @@ def verify(settings):
     sys.exit("Access non verificato. Controlla tunnel, DNS, policy e route, poi ripeti ./install.py --check.")
 
 
+def confirm_warnings():
+    if not sys.stdin.isatty():
+        sys.exit("Avvia la procedura da un terminale interattivo.")
+    print("""
+Avvertenze per TESWA Personal
+- WAHA è un’integrazione non ufficiale. WhatsApp può sospendere il tuo account.
+- Puoi perdere dati. Chi compromette la sessione può leggere i messaggi
+  e inviarne a tuo nome. Proteggi server, accessi, chiavi, volumi e backup.
+- In modalità remota il traffico passa da Cloudflare. Le funzioni opzionali
+  possono inviare testi e audio a OpenAI e coordinate a Geoapify.
+- Usa TESWA solo a veicolo fermo, in sicurezza e nel rispetto delle norme.
+- Software fornito così com’è, senza garanzie di sicurezza, funzionamento
+  o continuità nei limiti di legge. Vedi README.md e LICENSE, artt. 15–17.
+""")
+    if input("Hai letto e compreso le avvertenze? [s/N] ").strip().lower() != "s":
+        sys.exit("Procedura annullata. Nessuna modifica effettuata.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="TESWA Personal con Cloudflare Tunnel e Access")
     parser.add_argument("--local", action="store_true", help="Solo su questo host, senza Cloudflare")
     parser.add_argument("--check", action="store_true", help="Verifica i servizi senza modificarli")
     args = parser.parse_args()
+    if not args.check:
+        confirm_warnings()
     print("TESWA Personal · " + ("Locale" if LOCAL else "Cloudflare Tunnel + Access"))
     subprocess.run(["docker", "compose", "version"], check=True)
     subprocess.run(["curl", "--version"], stdout=subprocess.DEVNULL, check=True)
@@ -209,8 +229,6 @@ def main():
         compose(CONFIG, "ps")
         verify(old)
         return
-    if not sys.stdin.isatty():
-        sys.exit("Avvia la procedura da un terminale interattivo.")
     if old:
         print("Configurazione esistente. Mantieni lo stesso proprietario per la sessione WhatsApp salvata.")
     settings = configure_local(old, tag) if LOCAL else configure(old, tag)
