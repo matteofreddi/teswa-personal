@@ -99,6 +99,25 @@ def prerequisites(w, report):
     return old, tag
 
 
+def verify_owner(w, current):
+    # A different checkout may point at an installation with the same project name.
+    # Compare locally inside the running UI, without exposing values in argv or logs.
+    expected = {"WAHA_API_KEY": current["PERSONAL_WAHA_KEY"]}
+    if not w.LOCAL:
+        for name in ("PERSONAL_EMAIL", "PERSONAL_HOST", "PERSONAL_TEAM", "PERSONAL_AUD"):
+            key = name.replace("PERSONAL_TEAM", "ACCESS_TEAM").replace("PERSONAL_AUD", "ACCESS_AUD")
+            require(current.get(name), "incomplete_config")
+            expected[key] = current[name]
+    result = subprocess.run(
+        ["docker", "exec", "-i", w.PROJECT + "-ui-1", "node", "-e", """
+          const expected = JSON.parse(require("fs").readFileSync(0, "utf8"));
+          const matches = Object.entries(expected).every(([k,v]) => process.env[k] === v);
+          process.exit(matches ? 0 : 42);
+        """], input=json.dumps(expected).encode(), capture_output=True, timeout=15)
+    require(result.returncode != 42, "different_owner_or_installation")
+    require(result.returncode == 0, "ui_unavailable")
+
+
 def snapshot_root(w):
     return Path.home() / ".teswa-backups" / w.PROJECT
 
@@ -237,6 +256,9 @@ def execute(w, args, report):
         require(old, "not_configured")
     if action == "check":
         return check(w, old, report)
+    if action in ("update", "backup"):
+        report["stage"] = "identity"
+        verify_owner(w, old)
     if action == "backup":
         report["stage"] = "backup"
         report["backup"] = backup(w)
@@ -279,6 +301,7 @@ def execute(w, args, report):
     w.save(current)
     report["stage"] = "deploy"
     w.compose(w.CONFIG, "up", "-d", "--build", "--wait", "--wait-timeout", "150")
+    report.update(configured=True, volumes=2)
     if not w.LOCAL and not old:
         report["stage"] = "route"
         input("Aggiungi la route protetta verso HTTP ui:3001, poi premi Invio. ")

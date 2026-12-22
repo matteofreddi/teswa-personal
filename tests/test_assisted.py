@@ -118,7 +118,8 @@ class AssistedTests(unittest.TestCase):
                 kwargs["output"].write(b"test archive")
             return "sha256:" + "f" * 64
         with patch.object(ai, "prerequisites", return_value=(self.old, "arm")), \
-             patch("pathlib.Path.home", return_value=self.root), patch.object(ai, "docker", side_effect=fake), \
+             patch.object(ai, "verify_owner"), patch("pathlib.Path.home", return_value=self.root), \
+             patch.object(ai, "docker", side_effect=fake), \
              patch.object(self.w, "compose") as compose:
             key = self.invoke("backup")["backup"]
             folder = ai.snapshot_root(self.w) / key
@@ -137,3 +138,41 @@ class AssistedTests(unittest.TestCase):
              patch("time.sleep"):
             with self.assertRaisesRegex(ai.Stop, "session_not_ready"):
                 ai.check(self.w, self.old, {}, "WORKING")
+
+    def test_cloud_auto_with_nonsecret_preset(self):
+        self.w.LOCAL = False
+        self.config.write_text(json.dumps(self.cloud))
+        with patch.object(ai, "prerequisites", return_value=({}, "latest")), \
+             patch.object(self.w, "confirm_warnings") as confirm, \
+             patch("sys.stdin.isatty", return_value=True), \
+             patch("builtins.input", side_effect=["s", "s", ""]), \
+             patch.object(self.w, "tunnel_token", return_value=self.secret), \
+             patch.object(self.w, "features", return_value={"PERSONAL_WAHA_TAG": "latest"}), \
+             patch.object(self.w, "save") as save, patch.object(self.w, "compose") as compose, \
+             patch.object(self.w, "verify") as verify, patch.object(ai, "session", return_value="UNPAIRED"):
+            result = self.invoke("auto", config=self.config)
+            confirm.assert_called_once()
+            self.assertEqual(save.call_args.args[0]["PERSONAL_AUD"], self.cloud["audience"])
+            self.assertTrue(save.call_args.args[0]["PERSONAL_TUNNEL_TOKEN"] == self.secret)
+            self.assertIn("up", compose.call_args.args)
+            verify.assert_called_once()
+            self.assertEqual(result["next"], "pair_in_browser")
+
+    def test_update_backup_failure_prevents_changes(self):
+        with patch.object(ai, "prerequisites", return_value=(self.old, "arm")), \
+             patch.object(self.w, "confirm_warnings"), patch("sys.stdin.isatty", return_value=True), \
+             patch("builtins.input", return_value="s"), patch.object(self.w, "save") as save, \
+             patch.object(ai, "session", return_value="WORKING"), \
+             patch.object(ai, "verify_owner"), patch.object(ai, "backup", side_effect=OSError(self.secret)):
+            result = self.invoke("update", False)
+            self.assertEqual(result["stage"], "backup")
+            save.assert_not_called()
+
+    def test_owner_mismatch_blocks_update_without_exposing_key(self):
+        with patch.object(ai, "prerequisites", return_value=(self.old, "arm")), \
+             patch("subprocess.run", return_value=subprocess.CompletedProcess([], 42)) as run, \
+             patch.object(ai, "backup") as backup:
+            report = self.invoke("update", False)
+            self.assertEqual(report["error"], "different_owner_or_installation")
+            self.assertFalse(self.old["PERSONAL_WAHA_KEY"] in str(run.call_args.args))
+            backup.assert_not_called()

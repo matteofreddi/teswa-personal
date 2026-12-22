@@ -1,5 +1,9 @@
 # TESWA Personal
 
+Per farti guidare da Codex o Claude Code, parti dalla
+[guida assistita](../docs/AI-INSTALL.md). Le istruzioni qui sotto sono
+valide anche senza un assistente AI.
+
 Servono Docker con Compose v2.24 o successivo, Python 3.9 o successivo,
 `curl` e una connessione Internet. Usa container Linux su ARM64 o AMD64.
 Su Mac puoi usare Colima con Docker CLI e il plugin Compose oppure Docker Desktop.
@@ -200,6 +204,11 @@ dallo stesso hostname che le riceve. Rimuovi la variabile e ricrea la UI quando
 il secondo nome non serve più.
 
 Esegui questi comandi dalla radice del progetto.
+
+Dalla versione 1.1.0 puoi usare `./install.py --update` per applicare i
+sorgenti già scaricati mantenendo le impostazioni e creando un backup
+automatico. Aggiungi `--local` in modalità locale. Per cambiare chiavi usa
+il wizard classico dopo un backup. Consulta [backup e ripristino](../docs/AI-INSTALL.md#4-aggiornamento-e-ripristino).
 
 | Operazione | Comando |
 |---|---|

@@ -9,7 +9,7 @@ Il collegamento a WhatsApp è possibile grazie a **[WAHA (WhatsApp HTTP API)](ht
 un progetto di [DevLikeAPRO e dei suoi collaboratori](https://github.com/devlikeapro/waha).
 TESWA Personal fornisce l’interfaccia per il browser della Tesla.
 
-[Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Chiavi API](personal/README.md#chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
+[Installa con Codex o Claude Code](#installa-con-codex-o-claude-code) · [Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Chiavi API](personal/README.md#chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
 
 [Sicurezza](SECURITY.md) · [Contribuire](CONTRIBUTING.md) · [Versioni](CHANGELOG.md)
 
@@ -48,6 +48,23 @@ Il software è fornito così com’è, senza garanzie di funzionamento, sicurezz
 o continuità del servizio. Le esclusioni di garanzia e le limitazioni di
 responsabilità previste dagli articoli 15–17 della [AGPL](LICENSE) valgono
 nei limiti consentiti dalla legge applicabile.
+
+## Installa con Codex o Claude Code
+
+Apri la cartella della release sul computer che ospiterà TESWA e copia
+questo messaggio nell’assistente.
+
+> Leggi AGENTS.md e docs/AI-INSTALL.md. Aiutami a installare TESWA Personal.
+> Controlla i prerequisiti e cerca eventuali installazioni esistenti prima
+> di modificare il server. Chiedimi se preferisco una prova locale o l’accesso
+> in auto con Cloudflare. Lascia a me le conferme e i campi segreti nel
+> terminale. Conserva la sessione WhatsApp e verifica i servizi al termine.
+
+L’assistente può eseguire diagnosi e piano prima di qualsiasi modifica.
+Conferma personalmente le avvertenze, inserisci le credenziali solo sul server
+e scansiona il QR dal tuo telefono. Non incollare segreti in chat.
+
+[Guida assistita](docs/AI-INSTALL.md) · [Diagnostica](docs/AI-TROUBLESHOOTING.md) · [Configurazione di esempio](config.example.json)
 
 ## Dalla Home alla prima risposta
 

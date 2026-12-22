@@ -42,6 +42,17 @@ non instradare il tunnel direttamente verso WAHA e proteggi le copie dei
 volumi. Se il rischio di una versione non è accettabile, sospendi l’uso
 fino alla disponibilità di una correzione verificata.
 
+## Assistenti AI e backup
+
+Fornisci all’assistente solo il risultato JSON dei controlli, dopo averlo
+verificato. Non delegare l’inserimento delle credenziali o la conferma delle
+avvertenze. Il file `config.json` contiene dati identificativi ed è escluso
+da Git. Non aggiungerlo all’archivio della release.
+
+I [backup](docs/AI-INSTALL.md#4-aggiornamento-e-ripristino) includono token,
+chiavi e dati della sessione in chiaro. Proteggi il disco e le copie esterne.
+Non allegarli alle segnalazioni e non caricarli nel repository.
+
 ## Aggiornamenti
 
 Usa l’ultima release stabile. Prima di aggiornare salva una copia protetta

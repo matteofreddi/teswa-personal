@@ -1,5 +1,15 @@
 # Cronologia delle versioni
 
+## 1.1.0
+
+- [Installazione assistita](docs/AI-INSTALL.md) con Codex o Claude Code e
+  configurazione Cloudflare precompilabile senza segreti.
+- Diagnosi e piano senza modifiche, stato WhatsApp in JSON e controlli
+  per evitare di sovrascrivere un’installazione esistente.
+- Backup di configurazione e volumi, immagini conservate sullo stesso host,
+  aggiornamento e ripristino senza sovrascrivere la sessione.
+- Nuovi test della procedura assistita e [guida agli errori](docs/AI-TROUBLESHOOTING.md).
+
 ## 1.0.1
 
 - Il wizard aggiorna WAHA da Docker Hub a ogni configurazione confermata
