@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: 'Tag TESWA facoltativo per Trivy, ad esempio v1.0.1. Vuoto per il codice corrente.'
+        description: 'Tag TESWA con digest GHCR (da v1.1.2). Vuoto per il wizard corrente.'
         required: false
         type: string
 
@@ -50,7 +50,10 @@ jobs:
       fail-fast: false
       matrix:
         arch: [amd64, arm64]
-        target: [ui, waha, cloudflared]
+        target:
+          - ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'ui-ghcr' || 'ui' }}
+          - waha
+          - cloudflared
         include:
           - arch: amd64
             target: sorgenti

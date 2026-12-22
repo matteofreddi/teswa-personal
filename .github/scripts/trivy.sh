@@ -9,6 +9,28 @@ case "$TARGET" in
   sorgenti)
     "$RUNNER_TEMP/trivy" fs "${args[@]}" ./ui
     ;;
+  ui-ghcr)
+    # Parse the selected wizard without executing its code or resolving a mutable tag.
+    IMAGE=$(python3 - <<'PY'
+import ast
+from pathlib import Path
+import re
+import sys
+
+tree = ast.parse(Path("install.py").read_text(encoding="utf-8"))
+pins = [node.value for node in tree.body if isinstance(node, ast.Assign)
+        and any(getattr(t, "id", None) == "UI_IMAGE" for t in node.targets)]
+if len(pins) != 1 or not isinstance(pins[0], ast.Constant):
+    sys.exit("Digest UI assente o ambiguo. Seleziona un wizard dalla 1.1.2.")
+image = pins[0].value
+if not isinstance(image, str) or not re.fullmatch(
+        r"ghcr[.]io/[a-z0-9-]+/teswa-personal-ui@sha256:[0-9a-f]{64}", image):
+    sys.exit("Riferimento GHCR della UI non valido.")
+print(image)
+PY
+    )
+    echo "UI distribuita linux/$ARCH $IMAGE"
+    ;;
   ui)
     IMAGE=teswa-ui:scan
     docker buildx build --pull --load --build-context teswa_assets=./assets \
@@ -51,6 +73,15 @@ if [[ "$TARGET" != sorgenti ]]; then
   export IMAGE IMAGE_ID IMAGE_DIGEST
   IMAGE_ID=$(docker image inspect -f '{{.Id}}' "$IMAGE")
   IMAGE_DIGEST=$(docker image inspect -f '{{join .RepoDigests ","}}' "$IMAGE")
+  if [[ "$TARGET" == ui-ghcr ]]; then
+    [[ ",$IMAGE_DIGEST," == *",$IMAGE,"* ]] || { echo "Digest UI inatteso" >&2; exit 1; }
+  fi
   "$RUNNER_TEMP/trivy" image --image-src docker "${args[@]}" "$IMAGE"
+  if [[ "$TARGET" == ui-ghcr ]]; then
+    [[ "$(jq -r '.Metadata.ImageID' "$report")" == "$IMAGE_ID" ]] || {
+      echo "Identificativo Trivy diverso da quello di Docker" >&2
+      exit 1
+    }
+  fi
 fi
 python3 "$GITHUB_WORKSPACE/.github/scripts/report.py" "$report"

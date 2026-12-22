@@ -77,12 +77,16 @@ Non sommare i conteggi di ARM64 e AMD64.
   credenziale fa fallire il controllo. I risultati sensibili non vengono
   stampati o allegati. Verifica in privato e revoca le chiavi esposte.
 - **Trivy** analizza il lockfile della UI e le immagini Linux ARM64 e AMD64.
-  Ricostruisce la UI e scarica WAHA e cloudflared. Non avvia i servizi per
-  analizzarli e non si connette alla tua installazione.
-- Le verifiche partono su push a main, tag di versione e pull request,
-  oltre a ogni lunedì alle 05:23 UTC. Da **Run workflow** puoi scegliere
-  main e specificare un tag come `v1.0.1` nel campo `release`. Il tag seleziona
-  i sorgenti per Trivy. Gitleaks continua a controllare la cronologia.
+  Ogni lunedì alle 05:23 UTC e nelle esecuzioni manuali il job `ui-ghcr`
+  legge il digest dell’indice GHCR da `UI_IMAGE` in `install.py` e scarica
+  la variante di ciascuna piattaforma. Se il riferimento manca o la verifica
+  fallisce, il job si ferma senza ricompilare la UI.
+- Da **Run workflow** lascia `release` vuoto per il wizard corrente o indica
+  un tag con digest, ad esempio `v1.1.2`. Il tag seleziona i sorgenti e il
+  wizard per Trivy. Gitleaks continua a controllare la cronologia.
+- Su push a main, tag di versione e pull request, Trivy verifica la build
+  dei sorgenti proposti. WAHA e cloudflared vengono scaricati secondo i
+  rispettivi riferimenti. Nessuna scansione si connette al server.
 
 **Un’esecuzione verde può contenere avvisi.** Le segnalazioni HIGH o CRITICAL
 con una versione corretta nel lockfile fanno fallire il controllo sorgenti.
@@ -104,11 +108,14 @@ del progetto con `teswa-personal-local`.
 ```sh
 docker ps -q --filter label=com.docker.compose.project=teswa-personal |
   while read -r container; do
-    docker inspect --format '{{.Name}} {{.Image}}' "$container"
+    docker inspect --format '{{.Name}} {{.Config.Image}} {{.Image}}' "$container"
   done
 ```
 
-Confronta l’impronta dell’immagine con `IMAGE_ID` per la stessa architettura.
+Per la UI ufficiale confronta il riferimento GHCR completo di digest con
+`IMAGE` nel riepilogo `ui-ghcr`. Docker può mostrare come ID locale il digest
+dell’indice anziché quello della configurazione della singola piattaforma.
+Per le altre immagini confronta l’impronta con `IMAGE_ID` per la stessa architettura.
 Se differisce, la scansione su GitHub da sola non stabilisce lo stato di
 quella copia. Per la UI possono cambiare anche i soli metadati della build.
 Il workflow non controlla il sistema operativo del server, le configurazioni
