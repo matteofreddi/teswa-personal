@@ -1,11 +1,23 @@
-FROM node:22-alpine
-RUN apk add --no-cache ffmpeg
+# Keep the Node binary and runtime on the same Alpine release.
+ARG ALPINE_VERSION=3.25
+FROM node:22-alpine${ALPINE_VERSION} AS dependencies
 WORKDIR /app
-COPY --chown=node:node package.json package-lock.json ./
+COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-COPY --chown=node:node server.js access.js health.js ./
-COPY --chown=node:node views ./views
-COPY --chown=node:node public ./public
-COPY --from=teswa_assets --chown=node:node /*.png /*.ico /site.webmanifest ./assets/
+
+# Only ship Node and application dependencies, not npm, Corepack or Yarn.
+FROM alpine:${ALPINE_VERSION}
+RUN apk --no-cache upgrade \
+    && apk add --no-cache ca-certificates libstdc++ ffmpeg \
+    && addgroup -g 1000 node \
+    && adduser -D -u 1000 -G node node
+COPY --from=dependencies /usr/local/bin/node /usr/local/bin/node
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json package-lock.json server.js access.js health.js ./
+COPY views ./views
+COPY public ./public
+COPY --from=teswa_assets /*.png /*.ico /site.webmanifest ./assets/
+RUN chmod -R a+rX views public assets *.js *.json
 USER node
 CMD ["node", "server.js"]
