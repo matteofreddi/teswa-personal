@@ -25,6 +25,8 @@ services:
 
   ui:
     <<: *service
+    image: ${PERSONAL_UI_IMAGE:-${COMPOSE_PROJECT_NAME}-ui}
+    pull_policy: missing
     build:
       context: ../ui
       dockerfile: Dockerfile.personal

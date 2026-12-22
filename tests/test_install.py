@@ -95,11 +95,22 @@ class InstallTests(unittest.TestCase):
                 self.assertFalse([p for p in config.parent.glob(".env.*")
                                   if p.name != ".env.local"])
 
+    def test_ui_pull_failure_keeps_configuration(self):
+        app = runpy.run_path(str(self.script))
+        config = app["CONFIG"]
+        config.write_text("original")
+        failure = subprocess.CalledProcessError(1, ["docker", "compose", "pull"])
+        with patch("subprocess.run", side_effect=[None, failure]) as calls:
+            with self.assertRaisesRegex(SystemExit, "ghcr.io"):
+                app["save"]({"PERSONAL_UI_IMAGE": app["UI_IMAGE"]})
+            self.assertEqual(calls.call_args.args[0][-4:], ["pull", "--policy", "always", "ui"])
+        self.assertEqual(config.read_text(), "original")
+
     def test_compose(self):
         for mode in ([], ["--local"]):
             with self.subTest(mode=mode), patch.object(sys, "argv", ["install.py"] + mode):
                 app = runpy.run_path(str(self.script))
-                settings = dict(PERSONAL_WAHA_KEY=secrets.token_hex(32),
+                settings = dict(PERSONAL_UI_IMAGE=app["UI_IMAGE"], PERSONAL_WAHA_KEY=secrets.token_hex(32),
                                 PERSONAL_WAHA_TAG="test")
                 if mode:
                     settings.update(PERSONAL_PASSWORD=secrets.token_hex(24))
@@ -112,13 +123,14 @@ class InstallTests(unittest.TestCase):
                 run = subprocess.run
                 def run_offline(cmd, **kwargs):
                     if "pull" in cmd:
-                        self.assertEqual(cmd[-4:], ["pull", "--policy", "always", "waha"])
+                        self.assertEqual(cmd[-4:-1], ["pull", "--policy", "always"])
                         return subprocess.CompletedProcess(cmd, 0)
                     return run(cmd, **kwargs)
 
                 with patch("subprocess.run", side_effect=run_offline) as calls:
                     app["save"](settings)
-                self.assertEqual(calls.call_count, 2)
+                self.assertEqual(calls.call_count, 3)
+                self.assertEqual([x.args[0][-1] for x in calls.call_args_list[1:]], ["ui", "waha"])
                 self.assertIn("config", calls.call_args_list[0].args[0])
                 self.assertIn("pull", calls.call_args_list[1].args[0])
                 config = app["CONFIG"]
@@ -130,6 +142,8 @@ class InstallTests(unittest.TestCase):
                         if not k.startswith(("PERSONAL_", "COMPOSE_"))}))
                 self.assertEqual(data["name"], app["PROJECT"])
                 services = data["services"]
+                self.assertEqual(services["ui"]["image"], app["UI_IMAGE"])
+                self.assertEqual(services["ui"]["pull_policy"], "missing")
                 self.assertFalse(services["waha"].get("ports"))
                 for service in ("ui", "waha"):
                     self.assertTrue(services[service]["environment"]["WAHA_API_KEY"]

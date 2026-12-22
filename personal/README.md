@@ -17,6 +17,19 @@ con Cloudflare, digita `s` e premi Invio per confermare di averle comprese.
 Premendo solo Invio interrompi la procedura senza modifiche. Il controllo
 `--check` non richiede conferma.
 
+## Immagine della UI
+
+Il wizard di `main` usa la UI 1.1.1 pubblicata su GHCR. Docker verifica
+il digest SHA256 dell’indice e scarica la variante Linux del motore Docker.
+Lo stesso percorso vale per installazioni locali, Cloudflare e `--update`.
+Se il download fallisce, il wizard conserva la configurazione precedente.
+WAHA e cloudflared seguono le proprie regole di aggiornamento.
+
+Per provare modifiche ai sorgenti aggiungi `--build-ui` al comando di
+installazione o aggiornamento. La build locale non ha superato i controlli
+della distribuzione ufficiale. Al prossimo aggiornamento senza questa
+opzione il wizard tornerà all’immagine ufficiale.
+
 ## Uso in auto con Cloudflare
 
 L'installazione serve una persona e un account WhatsApp. Il server deve

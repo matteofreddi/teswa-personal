@@ -17,7 +17,7 @@ Non incollare configurazioni, registri completi, token o QR nella chat.
 | `access_not_confirmed` | Controlla l’intero hostname e la policy per una singola email. Non creare la route prima di questa verifica. |
 | `identity`, `ui_unavailable` | Verifica che la UI originale sia attiva e che la configurazione corrisponda al progetto in esecuzione. |
 | `backup` | Controlla spazio libero, volumi, immagini e container. Un backup incompleto senza manifest non è ripristinabile. |
-| `pull`, `deploy` | Verifica Docker Hub, connettività, spazio e porta 3001 locale. Un errore dopo il download può lasciare la nuova configurazione già salvata. Conserva l’ID di backup e controlla i servizi prima di riprovare. |
+| `pull`, `deploy` | Verifica ghcr.io per la UI e Docker Hub per gli altri servizi. Controlla connettività, spazio e porta 3001 locale. Un errore dopo il download può lasciare la nuova configurazione già salvata. Conserva l’ID di backup e controlla i servizi prima di riprovare. |
 | `route`, `health` | Verifica che `ui` sia healthy, WAHA risponda e la route protetta punti a `http://ui:3001`. Controlla il redirect a Cloudflare Access e ripeti `--check --json`. |
 | `session_before_update`, `session_not_ready`, `whatsapp` | Attendi l’avvio di WAHA e ripeti il controllo. Se l’account era collegato, evita logout e nuovo abbinamento. Valuta il ripristino con il proprietario. |
 | `invalid_backup_id`, `unknown_backup`, `damaged_backup`, `different_image`, `different_owner_or_installation` | Verifica host, ID, disponibilità delle immagini e integrità del backup. Non modificare il manifest o le chiavi per forzare il ripristino. |

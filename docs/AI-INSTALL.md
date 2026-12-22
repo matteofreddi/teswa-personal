@@ -33,6 +33,10 @@ Se manca un prerequisito, l’assistente può guidarti nella configurazione.
 Questi comandi non avviano container. Se `recommended` vale `update`, consulta
 la sezione aggiornamento. Le due modalità usano progetti e volumi distinti.
 
+In `--plan --json`, verifica che `steps` includa `pull_ui` e che `ui_image`
+indichi GHCR con un digest. Usa `--build-ui` solo per lo sviluppo richiesto
+esplicitamente dal proprietario.
+
 ## 2. Prima installazione
 
 **Locale.** Nel tuo terminale esegui `./install.py --local --auto`. Conferma le

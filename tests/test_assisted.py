@@ -64,6 +64,16 @@ class AssistedTests(unittest.TestCase):
                                  ["compose", "info", "volume", "ps"])
                 self.assertFalse(list(self.root.iterdir()))
 
+    def test_ui_plan(self):
+        for build in (False, True):
+            with patch.object(ai, "prerequisites", return_value=({}, "latest")):
+                plan = self.invoke("plan", build_ui=build)
+                self.assertIn("build_ui" if build else "pull_ui", plan["steps"])
+                if build:
+                    self.assertEqual(plan["ui_image"], self.w.PROJECT + "-ui")
+                else:
+                    self.assertRegex(plan["ui_image"], r"^ghcr.io/.+@sha256:[0-9a-f]{64}$")
+
     def test_block_existing_volume_without_config(self):
         with patch.object(ai, "docker", side_effect=["v5.1.0", "linux amd64 29", self.w.PROJECT + "_sessions"]), \
              patch("subprocess.run"):
@@ -161,6 +171,8 @@ class AssistedTests(unittest.TestCase):
             confirm.assert_called_once()
             self.assertEqual(save.call_args.args[0]["PERSONAL_AUD"], self.cloud["audience"])
             self.assertTrue(save.call_args.args[0]["PERSONAL_TUNNEL_TOKEN"] == self.secret)
+            self.assertEqual(save.call_args.args[0]["PERSONAL_UI_IMAGE"], self.w.UI_IMAGE)
+            self.assertIn("--no-build", compose.call_args.args)
             self.assertIn("up", compose.call_args.args)
             verify.assert_called_once()
             self.assertEqual(result["next"], "pair_in_browser")

@@ -25,6 +25,8 @@ LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 HOST = rf"(?:{LABEL}\.)+[a-z]{{2,63}}"
 
 
+# Multi-platform index produced by the release workflow after both native scans.
+UI_IMAGE = "ghcr.io/matteofreddi/teswa-personal-ui@sha256:25a7405fe6acb5b585c3041829f71b49c97a7fb56e8f18fd1ece7680d23e720c"
 QUIET = False
 
 
@@ -140,7 +142,11 @@ def save(settings):
                 file.write(f"{name}={value}\n")
             file.flush()
             compose(path, "config", "--quiet")
-            # Refresh only WAHA before replacing a working configuration.
+            if settings.get("PERSONAL_UI_IMAGE") == UI_IMAGE:
+                try:
+                    compose(path, "pull", "--policy", "always", "ui")
+                except subprocess.CalledProcessError:
+                    sys.exit("Download UI da ghcr.io fallito. Configurazione invariata.")
             try:
                 compose(path, "pull", "--policy", "always", "waha")
             except subprocess.CalledProcessError:
@@ -231,7 +237,10 @@ def main():
     actions.add_argument("--rollback", metavar="ID", help="Ripristina immagini e configurazione")
     parser.add_argument("--config", type=Path, help="Parametri JSON non segreti per --auto o --plan")
     parser.add_argument("--json", action="store_true", help="Risultato strutturato su stdout")
+    parser.add_argument("--build-ui", action="store_true", help="Sviluppo: compila la UI dai sorgenti locali")
     args = parser.parse_args()
+    if args.build_ui and (args.doctor or args.check or args.backup or args.rollback is not None):
+        parser.error("--build-ui richiede installazione, --plan o --update")
     if args.json or args.config or args.auto or args.plan or args.doctor or args.backup or args.update or args.rollback is not None:
         from assisted import run
         return run(sys.modules[__name__], args)
@@ -279,12 +288,14 @@ def main():
     if old and old.get("PERSONAL_EMAIL") != settings["PERSONAL_EMAIL"]:
         sys.exit("Cambio proprietario bloccato. Scollega il dispositivo da WhatsApp prima di creare una nuova installazione.")
     url = LOCAL_URL if LOCAL else "https://" + settings["PERSONAL_HOST"]
+    settings["PERSONAL_UI_IMAGE"] = PROJECT + "-ui" if args.build_ui else UI_IMAGE
+    print("UI:", "build locale" if args.build_ui else UI_IMAGE)
     print(f"Progetto {PROJECT} · {arch} · {url}")
     print(f"Verrà scaricata l’ultima immagine devlikeapro/waha:{tag} da Docker Hub.")
     if input(f"Salvare in personal/{CONFIG.name} e avviare i servizi? [s/N] ").strip().lower() != "s":
         return
     save(settings)
-    compose(CONFIG, "up", "-d", "--build", "--wait", "--wait-timeout", "150")
+    compose(CONFIG, "up", "-d", "--build" if args.build_ui else "--no-build", "--wait", "--wait-timeout", "150")
     if LOCAL:
         return verify(settings)
     print(f"""

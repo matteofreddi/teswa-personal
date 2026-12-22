@@ -21,6 +21,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verifica il download anonimo della UI e la piattaforma
+        run: |
+          image=$(python3 -c 'from install import UI_IMAGE; print(UI_IMAGE)')
+          docker pull "$image"
+          test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$image")" = 'linux/${{ matrix.arch }}'
+          docker run --rm --network none --read-only --tmpfs /tmp "$image" node --version
       - name: Costruisci e prova la UI isolata
         run: |
           docker buildx build --pull --load --build-context teswa_assets=./assets \

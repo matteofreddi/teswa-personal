@@ -238,6 +238,8 @@ def execute(w, args, report):
     action = report["action"]
     require(action, "choose_action")
     require(not args.config or action in ("plan", "auto"), "config_not_allowed")
+    build = getattr(args, "build_ui", False)
+    ui = w.PROJECT + "-ui" if build else w.UI_IMAGE
     preset = parse_config(w, args.config)
     old, tag = prerequisites(w, report)
     if action == "doctor":
@@ -247,7 +249,9 @@ def execute(w, args, report):
         report["steps"] = (["confirm", "backup"] if old else ["confirm", "credentials"])
         if not w.LOCAL:
             report["steps"].append("verify_access_policy")
-        report["steps"] += ["pull_waha", "build_ui", "start", "check"]
+        report["ui_image"] = ui
+        report["steps"] += (["pull_waha", "build_ui"] if build else ["pull_ui", "pull_waha"])
+        report["steps"] += ["start", "check"]
         report["recommended"] = "update" if old else "auto"
         return
     if action == "auto":
@@ -287,6 +291,8 @@ def execute(w, args, report):
         print("con PIN e solo la tua email, senza bypass. Non condividere il token.")
         require(input("Policy Access verificata? [s/N] ").strip().lower() == "s",
                 "access_not_confirmed")
+    current["PERSONAL_UI_IMAGE"] = report["ui_image"] = ui
+    print("UI:", "build locale" if build else ui)
     print(f"Immagine WAHA devlikeapro/waha:{tag}. Progetto {w.PROJECT}.")
     require(input("Confermi il salvataggio e l’avvio? [s/N] ").strip().lower() == "s",
             "cancelled")
@@ -300,7 +306,7 @@ def execute(w, args, report):
     report["stage"] = "pull"
     w.save(current)
     report["stage"] = "deploy"
-    w.compose(w.CONFIG, "up", "-d", "--build", "--wait", "--wait-timeout", "150")
+    w.compose(w.CONFIG, "up", "-d", "--build" if build else "--no-build", "--wait", "--wait-timeout", "150")
     report.update(configured=True, volumes=2)
     if not w.LOCAL and not old:
         report["stage"] = "route"
