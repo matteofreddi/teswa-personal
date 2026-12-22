@@ -1,6 +1,10 @@
 # TESWA Personal
 
 Usa WhatsApp nel browser della Tesla con un server che gestisci tu.
+Per semplificare l’installazione, [copia il prompt per Codex o Claude Code](docs/AI-INSTALL.md#prompt-da-copiare).
+L’assistente controlla i prerequisiti e ti guida nella configurazione, in locale
+o con Cloudflare.
+
 Ogni installazione serve una persona e un account WhatsApp. Il server conserva
 sessione e media nei volumi Docker. Puoi usare chat, vocali, foto, reazioni
 e link alle posizioni. Le funzioni OpenAI e le anteprime Geoapify sono facoltative.
