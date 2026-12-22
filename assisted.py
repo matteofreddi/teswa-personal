@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 SNAPSHOT = r"[0-9]{8}-[0-9]{6}-[a-f0-9]{8}"
 
 

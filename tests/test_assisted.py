@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 from pathlib import Path
 import runpy
 import subprocess
@@ -46,6 +47,12 @@ class AssistedTests(unittest.TestCase):
         report = json.loads(out.getvalue())
         self.assertEqual(report["ok"], ok)
         return report
+
+    def test_reported_release_matches_changelog(self):
+        changelog = (Path(__file__).resolve().parents[1] / "CHANGELOG.md").read_text()
+        latest = re.search(r"^## (\d+\.\d+\.\d+)$", changelog, re.MULTILINE)
+        self.assertIsNotNone(latest)
+        self.assertEqual(ai.VERSION, latest.group(1))
 
     def test_plan_and_doctor_read_only(self):
         for action in ("plan", "doctor"):

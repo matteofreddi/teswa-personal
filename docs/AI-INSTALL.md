@@ -93,7 +93,7 @@ Non eseguire due manutenzioni insieme. Usa lo stesso host e contesto Docker.
 
 Se parti dalla 1.0.1 o da una versione precedente, i nuovi comandi non sono
 ancora disponibili. Prima conserva i sorgenti, il file di configurazione e
-una copia dei volumi. Estrai la 1.1.0 nella stessa directory senza rimuovere
+una copia dei volumi. Estrai la nuova release nella stessa directory senza rimuovere
 i file nascosti. Mantieni i servizi precedenti attivi per i controlli di identità.
 
 1. Conserva la versione precedente del codice. Con i servizi attivi esegui
