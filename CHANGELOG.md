@@ -1,5 +1,15 @@
 # Cronologia delle versioni
 
+## 1.1.2
+
+- Il wizard scarica da GHCR la UI 1.1.1 per Linux ARM64 o AMD64.
+  Docker verifica il digest dell’indice pubblicato dopo test e scansioni
+  Trivy su entrambe le architetture. Non occorre accedere a GitHub.
+- Disponibile anche per installazione assistita e aggiornamento. Se il
+  download fallisce, la configurazione precedente resta invariata.
+- Per lo sviluppo locale si può richiedere la compilazione con `--build-ui`.
+  La gestione di WAHA e cloudflared resta invariata.
+
 ## 1.1.1
 
 - Correzione di sicurezza per la UI su ARM64 e AMD64. La build installa le

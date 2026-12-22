@@ -19,7 +19,7 @@ Premendo solo Invio interrompi la procedura senza modifiche. Il controllo
 
 ## Immagine della UI
 
-Il wizard di `main` usa la UI 1.1.1 pubblicata su GHCR. Docker verifica
+Il wizard 1.1.2 usa la UI 1.1.1 pubblicata su GHCR. Docker verifica
 il digest SHA256 dell’indice e scarica la variante Linux del motore Docker.
 Lo stesso percorso vale per installazioni locali, Cloudflare e `--update`.
 Se il download fallisce, il wizard conserva la configurazione precedente.

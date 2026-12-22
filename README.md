@@ -47,7 +47,7 @@ e scansiona il QR dal tuo telefono. Non incollare segreti in chat.
 Leggi le [avvertenze](#avvertenze-prima-di-installare) e poi **[segui la guida passo per passo](personal/README.md)**. Ti servono un server
 Linux o macOS acceso, un dominio su Cloudflare, Zero Trust e una casella email.
 
-Il wizard su `main` scarica da GitHub Container Registry la UI già testata
+Dalla versione 1.1.2 il wizard scarica da GitHub Container Registry la UI già testata
 e scansionata con Trivy. Docker sceglie ARM64 o AMD64 in automatico. Non
 servono un account GitHub o una compilazione locale. Il vecchio archivio
 della release 1.1.1 contiene ancora il wizard precedente.
