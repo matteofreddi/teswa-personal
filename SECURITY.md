@@ -88,12 +88,22 @@ Non sommare i conteggi di ARM64 e AMD64.
   dei sorgenti proposti. WAHA e cloudflared vengono scaricati secondo i
   rispettivi riferimenti. Nessuna scansione si connette al server.
 
-**Un’esecuzione verde può contenere avvisi.** Le segnalazioni HIGH o CRITICAL
-con una versione corretta nel lockfile fanno fallire il controllo sorgenti.
-Per le immagini, i controlli su modifiche e quelli manuali mostrano avvisi.
-Il controllo settimanale fallisce anche per immagini con correzioni disponibili.
-Le segnalazioni senza correzione indicata restano nel riepilogo. Verifica
-l’impatto e la disponibilità di aggiornamenti presso il progetto interessato.
+### Quando GitHub segnala un errore
+
+Le stesse soglie si applicano alle esecuzioni automatiche e manuali.
+GitHub Actions invia le notifiche dei workflow falliti in base alle
+[preferenze personali](https://github.com/settings/notifications).
+
+| Controllo Trivy | Quando fallisce per una vulnerabilità HIGH o CRITICAL |
+| --- | --- |
+| UI di TESWA, da GHCR o compilata | Sempre, anche senza una correzione disponibile |
+| cloudflared e lockfile della UI | Quando Trivy indica una versione corretta |
+| WAHA | Mai. Le segnalazioni restano nel riepilogo informativo |
+
+**Un’esecuzione verde può contenere vulnerabilità.** Consulta il riepilogo
+per valutare gli aggiornamenti di WAHA. Gli errori tecnici, come il mancato
+download di un’immagine o un inventario assente, fanno fallire il controllo
+anche per WAHA.
 
 ### Confrontare con una installazione
 

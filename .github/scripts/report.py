@@ -27,6 +27,8 @@ def render(data, env):
     critical = sum(row[0] == "CRITICAL" for row in rows)
     lines = [f"## {clean(target)} · {clean(env['ARCH'])}",
              f"Commit `{clean(env['REVISION'])}`", ""]
+    if target == "waha":
+        lines += ["**Solo report informativo** · Le vulnerabilità WAHA non bloccano il workflow.", ""]
     for key in ("IMAGE", "IMAGE_ID", "IMAGE_DIGEST"):
         if env.get(key):
             lines.extend([f"{key} `{clean(env[key])}`", ""])
@@ -55,7 +57,16 @@ if __name__ == "__main__":
     text, fixes, count = render(json.loads(Path(sys.argv[1]).read_text()), os.environ)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
         out.write(text)
-    if count:
-        print(f"::warning::{count} segnalazioni HIGH/CRITICAL, {fixes} con correzione indicata.")
-    if fixes and (os.environ["TARGET"] == "sorgenti" or os.environ["GITHUB_EVENT_NAME"] == "schedule"):
-        sys.exit("Verificare i pacchetti aggiornabili nel riepilogo.")
+    target = os.environ["TARGET"]
+    if target == "waha":
+        print("WAHA · Solo report informativo. Le segnalazioni non bloccano il workflow.")
+    elif target in ("ui", "ui-ghcr"):
+        if count:
+            sys.exit("UI con segnalazioni HIGH/CRITICAL. Consultare il riepilogo.")
+    elif target in ("cloudflared", "sorgenti"):
+        if fixes:
+            sys.exit("Verificare i pacchetti aggiornabili nel riepilogo.")
+        if count:
+            print(f"::warning::{count} segnalazioni HIGH/CRITICAL senza correzione indicata.")
+    else:
+        sys.exit("Destinazione Trivy non riconosciuta.")
