@@ -1,57 +1,76 @@
 # TESWA Personal
 
 Usa WhatsApp nel browser della Tesla con un server che gestisci tu.
-Per semplificare l’installazione, [copia il prompt per Codex o Claude Code](docs/AI-INSTALL.md#prompt-da-copiare).
+
+## Dalla Home alla prima risposta
+
+![Home di TESWA con quattro messaggi nei gruppi, tre individuali e sette in totale](docs/home.png)
+
+Scegli **Chat di gruppo** o **Messaggi individuali** per vedere le chat con
+messaggi da leggere. **Full UI** apre anche le conversazioni già lette.
+Il numero grande indica i messaggi non letti, quello sotto le iniziali indica
+in quante chat si trovano.
+
+![Conversazione di esempio con elenco a destra e pulsanti Testo, Vocale, Selfie e Invia a sinistra](docs/chat.png)
+
+Scegli una chat a destra e tocca **Rispondi**. Scrivi e premi **Invia**, oppure
+scegli **Vocale** per registrare una nota audio. Con OpenAI puoi anche dettare
+con **Testo** o toccare **Assistente** e dire «Leggi gli ultimi due messaggi».
+
+*Anteprime del tema scuro con dati fittizi e funzioni AI abilitate.*
+
+[Come usare TESWA](personal/README.md#come-usare-teswa) · [Funzioni senza chiavi API](#funzioni-senza-chiavi-api)
+
+## Installa con Codex o Claude Code
+
 L’assistente controlla i prerequisiti e ti guida nella configurazione, in locale
 o con Cloudflare.
+
+Prima di iniziare, leggi le [avvertenze](#avvertenze-prima-di-installare).
+Apri la cartella della release sul computer che ospiterà TESWA e copia
+questo messaggio nell’assistente.
+
+> Leggi AGENTS.md e docs/AI-INSTALL.md. Aiutami a installare TESWA Personal.
+> Controlla i prerequisiti e cerca eventuali installazioni esistenti prima
+> di modificare il server. Chiedimi se preferisco una prova locale o l’accesso
+> in auto con Cloudflare. Lascia a me le conferme e i campi segreti nel
+> terminale. Conserva la sessione WhatsApp e verifica i servizi al termine.
+
+L’assistente può eseguire diagnosi e piano prima di qualsiasi modifica.
+Conferma personalmente le avvertenze, inserisci le credenziali solo sul server
+e scansiona il QR dal tuo telefono. Non incollare segreti in chat.
+
+[Guida assistita](docs/AI-INSTALL.md) · [Diagnostica](docs/AI-TROUBLESHOOTING.md) · [Configurazione di esempio](config.example.json)
+
+## Installa per l'uso in auto
+
+Leggi le [avvertenze](#avvertenze-prima-di-installare) e poi **[segui la guida passo per passo](personal/README.md)**. Ti servono un server
+Linux o macOS acceso, un dominio su Cloudflare, Zero Trust e una casella email.
+
+1. Registra il dominio su Cloudflare e attiva Zero Trust nello stesso account.
+2. Proteggi un sottodominio con Access e il PIN inviato alla tua email.
+3. Avvia la procedura guidata sul server e inserisci il token del tunnel.
+4. Al passaggio **3/3** inserisci le [chiavi API](personal/README.md#chiavi-api)
+   di OpenAI e Geoapify oppure premi Invio per saltare ciascuna chiave.
+5. Collega il tunnel alla UI. Entra dal browser e abbina WhatsApp con il QR.
+
+Se hai già scaricato il progetto, esegui nella cartella che contiene questo file
+
+```sh
+./install.py
+```
+
+Il programma avvia tre container. Il browser raggiunge la UI attraverso
+`cloudflared`. La UI verifica l'identità e comunica con WAHA sulla rete
+privata di Docker. Non devi aprire porte sul router.
+
+Il wizard verifica su Docker Hub l’ultima immagine WAHA per il tuo server
+a ogni installazione o aggiornamento confermato. Prima di aggiornare
+[proteggi la configurazione e i volumi](personal/README.md#gestione).
 
 Ogni installazione serve una persona e un account WhatsApp. Il server conserva
 sessione e media nei volumi Docker. Puoi usare chat, vocali, foto, reazioni
 e link alle posizioni. Le funzioni OpenAI e le anteprime Geoapify sono facoltative.
-
-Il collegamento a WhatsApp è possibile grazie a **[WAHA (WhatsApp HTTP API)](https://waha.devlike.pro/)**,
-un progetto di [DevLikeAPRO e dei suoi collaboratori](https://github.com/devlikeapro/waha).
-TESWA Personal fornisce l’interfaccia per il browser della Tesla.
-
-[Installa con Codex o Claude Code](#installa-con-codex-o-claude-code) · [Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Funzioni senza chiavi API](#funzioni-senza-chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
-
-[Sicurezza](SECURITY.md) · [Contribuire](CONTRIBUTING.md) · [Versioni](CHANGELOG.md)
-
-## Avvertenze prima di installare
-
-> [!WARNING]
-> TESWA usa WAHA, un’integrazione non ufficiale. WhatsApp potrebbe limitare
-> o sospendere il tuo account. Chi ottiene accesso alla sessione sul server
-> potrebbe leggere i messaggi e inviarne a tuo nome.
-
-- **Valuta l’immagine WAHA prima di collegare WhatsApp.** TESWA scarica
-  `devlikeapro/waha` da Docker Hub. L’immagine può contenere vulnerabilità
-  anche gravi. I manutentori di WAHA gestiscono le correzioni interne
-  all’immagine. TESWA ne configura l’uso e non ne garantisce la sicurezza.
-  Leggi [come proteggere la sessione e segnalare problemi](SECURITY.md).
-- **Proteggi il server.** Sei responsabile della configurazione, degli
-  aggiornamenti e degli accessi. Tieni WAHA sulla rete privata e proteggi
-  i volumi Docker, le chiavi e i backup. Se sospetti un accesso abusivo,
-  scollega la sessione da **Dispositivi collegati** in WhatsApp.
-- **Prevedi la perdita di dati.** Errori, guasti o accessi abusivi possono
-  causare la perdita o la divulgazione di messaggi e media. TESWA non
-  sostituisce un backup di WhatsApp.
-- **Considera dove passano i dati.** In modalità remota il traffico passa
-  da Cloudflare. Quando usi le [funzioni facoltative](personal/README.md#chiavi-api),
-  OpenAI può ricevere testi, messaggi o audio e Geoapify le coordinate
-  delle posizioni di cui carichi la mappa.
-- **Risorse esterne della UI.** Anche senza chiavi API, il browser può
-  contattare Google Fonts per il carattere Inter e jsDelivr per le immagini
-  Twemoji delle reazioni. Questi servizi ricevono l’indirizzo IP del browser
-  e la richiesta della risorsa. jsDelivr può quindi vedere quale emoji viene
-  caricata.
-- **Usa TESWA solo a veicolo fermo**, in un luogo sicuro e nel rispetto
-  delle norme locali.
-
-Il software è fornito così com’è, senza garanzie di funzionamento, sicurezza
-o continuità del servizio. Le esclusioni di garanzia e le limitazioni di
-responsabilità previste dagli articoli 15–17 della [AGPL](LICENSE) valgono
-nei limiti consentiti dalla legge applicabile.
 
 ## Funzioni senza chiavi API
 
@@ -101,67 +120,11 @@ Consulta la [guida alle chiavi API](personal/README.md#chiavi-api) per crearle
 e verificare i costi. Inseriscile solo sul server, mai nella chat con l’assistente
 o nel browser dell’auto.
 
-## Installa con Codex o Claude Code
-
-Apri la cartella della release sul computer che ospiterà TESWA e copia
-questo messaggio nell’assistente.
-
-> Leggi AGENTS.md e docs/AI-INSTALL.md. Aiutami a installare TESWA Personal.
-> Controlla i prerequisiti e cerca eventuali installazioni esistenti prima
-> di modificare il server. Chiedimi se preferisco una prova locale o l’accesso
-> in auto con Cloudflare. Lascia a me le conferme e i campi segreti nel
-> terminale. Conserva la sessione WhatsApp e verifica i servizi al termine.
-
-L’assistente può eseguire diagnosi e piano prima di qualsiasi modifica.
-Conferma personalmente le avvertenze, inserisci le credenziali solo sul server
-e scansiona il QR dal tuo telefono. Non incollare segreti in chat.
-
-[Guida assistita](docs/AI-INSTALL.md) · [Diagnostica](docs/AI-TROUBLESHOOTING.md) · [Configurazione di esempio](config.example.json)
-
-## Dalla Home alla prima risposta
-
-![Home di TESWA con quattro messaggi nei gruppi, tre individuali e sette in totale](docs/home.png)
-
-Scegli **Chat di gruppo** o **Messaggi individuali** per vedere le chat con
-messaggi da leggere. **Full UI** apre anche le conversazioni già lette.
-Il numero grande indica i messaggi non letti, quello sotto le iniziali indica
-in quante chat si trovano.
-
-![Conversazione di esempio con elenco a destra e pulsanti Testo, Vocale, Selfie e Invia a sinistra](docs/chat.png)
-
-Scegli una chat a destra e tocca **Rispondi**. Scrivi e premi **Invia**, oppure
-scegli **Vocale** per registrare una nota audio. Con OpenAI puoi anche dettare
-con **Testo** o toccare **Assistente** e dire «Leggi gli ultimi due messaggi».
-
-*Anteprime del tema scuro con dati fittizi e funzioni AI abilitate.*
-
-## Installa per l'uso in auto
-
-**[Segui la guida passo per passo](personal/README.md)**. Ti servono un server
-Linux o macOS acceso, un dominio su Cloudflare, Zero Trust e una casella email.
-
-1. Registra il dominio su Cloudflare e attiva Zero Trust nello stesso account.
-2. Proteggi un sottodominio con Access e il PIN inviato alla tua email.
-3. Avvia la procedura guidata sul server e inserisci il token del tunnel.
-4. Al passaggio **3/3** inserisci le [chiavi API](personal/README.md#chiavi-api)
-   di OpenAI e Geoapify oppure premi Invio per saltare ciascuna chiave.
-5. Collega il tunnel alla UI. Entra dal browser e abbina WhatsApp con il QR.
-
-Se hai già scaricato il progetto, esegui nella cartella che contiene questo file
-
-```sh
-./install.py
-```
-
-Il programma avvia tre container. Il browser raggiunge la UI attraverso
-`cloudflared`. La UI verifica l'identità e comunica con WAHA sulla rete
-privata di Docker. Non devi aprire porte sul router.
-
-Il wizard verifica su Docker Hub l’ultima immagine WAHA per il tuo server
-a ogni installazione o aggiornamento confermato. Prima di aggiornare
-[proteggi la configurazione e i volumi](personal/README.md#gestione).
-
 ## Integrazione con WAHA
+
+Il collegamento a WhatsApp è possibile grazie a **[WAHA (WhatsApp HTTP API)](https://waha.devlike.pro/)**,
+un progetto di [DevLikeAPRO e dei suoi collaboratori](https://github.com/devlikeapro/waha).
+TESWA Personal fornisce l’interfaccia per il browser della Tesla.
 
 Quando scansioni il QR con WhatsApp, WAHA gestisce la sessione sul tuo server.
 Quando apri una chat, TESWA richiede i messaggi a WAHA tramite la sua API HTTP.
@@ -196,6 +159,15 @@ TESWA Personal è un progetto indipendente. WAHA è un’integrazione non uffici
 con WhatsApp. TESWA Personal non è affiliato a Tesla, WhatsApp o Meta.
 Le licenze dei componenti citati si applicano ai rispettivi progetti.
 
+## Prove e sviluppo
+
+- Per provare l'app sullo stesso computer usa [la modalità locale](personal/README.md#uso-locale-senza-cloudflare).
+  Questa modalità mantiene una sessione WhatsApp separata.
+- Per eseguire i test usa Node.js 22 aggiornato in una copia di lavoro pulita.
+  Dalla radice esegui `cd ui && npm ci --ignore-scripts && npm test`.
+
+[Sicurezza](SECURITY.md) · [Contribuire](CONTRIBUTING.md) · [Versioni](CHANGELOG.md)
+
 ## Licenza
 
 TESWA Personal è distribuito con la [GNU Affero General Public License, versione 3](LICENSE)
@@ -209,9 +181,38 @@ di scaricare gratuitamente il codice sorgente corrispondente a quella versione
 
 I componenti di terzi, incluso WAHA, mantengono le rispettive licenze.
 
-## Prove e sviluppo
+## Avvertenze prima di installare
 
-- Per provare l'app sullo stesso computer usa [la modalità locale](personal/README.md#uso-locale-senza-cloudflare).
-  Questa modalità mantiene una sessione WhatsApp separata.
-- Per eseguire i test usa Node.js 22 aggiornato in una copia di lavoro pulita.
-  Dalla radice esegui `cd ui && npm ci --ignore-scripts && npm test`.
+> [!WARNING]
+> TESWA usa WAHA, un’integrazione non ufficiale. WhatsApp potrebbe limitare
+> o sospendere il tuo account. Chi ottiene accesso alla sessione sul server
+> potrebbe leggere i messaggi e inviarne a tuo nome.
+
+- **Valuta l’immagine WAHA prima di collegare WhatsApp.** TESWA scarica
+  `devlikeapro/waha` da Docker Hub. L’immagine può contenere vulnerabilità
+  anche gravi. I manutentori di WAHA gestiscono le correzioni interne
+  all’immagine. TESWA ne configura l’uso e non ne garantisce la sicurezza.
+  Leggi [come proteggere la sessione e segnalare problemi](SECURITY.md).
+- **Proteggi il server.** Sei responsabile della configurazione, degli
+  aggiornamenti e degli accessi. Tieni WAHA sulla rete privata e proteggi
+  i volumi Docker, le chiavi e i backup. Se sospetti un accesso abusivo,
+  scollega la sessione da **Dispositivi collegati** in WhatsApp.
+- **Prevedi la perdita di dati.** Errori, guasti o accessi abusivi possono
+  causare la perdita o la divulgazione di messaggi e media. TESWA non
+  sostituisce un backup di WhatsApp.
+- **Considera dove passano i dati.** In modalità remota il traffico passa
+  da Cloudflare. Quando usi le [funzioni facoltative](personal/README.md#chiavi-api),
+  OpenAI può ricevere testi, messaggi o audio e Geoapify le coordinate
+  delle posizioni di cui carichi la mappa.
+- **Risorse esterne della UI.** Anche senza chiavi API, il browser può
+  contattare Google Fonts per il carattere Inter e jsDelivr per le immagini
+  Twemoji delle reazioni. Questi servizi ricevono l’indirizzo IP del browser
+  e la richiesta della risorsa. jsDelivr può quindi vedere quale emoji viene
+  caricata.
+- **Usa TESWA solo a veicolo fermo**, in un luogo sicuro e nel rispetto
+  delle norme locali.
+
+Il software è fornito così com’è, senza garanzie di funzionamento, sicurezza
+o continuità del servizio. Le esclusioni di garanzia e le limitazioni di
+responsabilità previste dagli articoli 15–17 della [AGPL](LICENSE) valgono
+nei limiti consentiti dalla legge applicabile.
