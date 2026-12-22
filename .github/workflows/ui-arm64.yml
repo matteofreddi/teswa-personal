@@ -1,0 +1,73 @@
+name: UI ARM64 verificata
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Tag della release TESWA da costruire e verificare
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    env:
+      RELEASE: ${{ inputs.release }}
+      ARCH: arm64
+      TARGET: ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepara la release e verifica Trivy
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git worktree add --detach "$RUNNER_TEMP/source" "refs/tags/$RELEASE"
+          echo "SOURCE=$RUNNER_TEMP/source" >> "$GITHUB_ENV"
+          file=trivy_0.77.0_Linux-ARM64.tar.gz
+          curl -fsSL --retry 3 "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/$file" -o "$RUNNER_TEMP/$file"
+          echo "fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" trivy
+      - name: Costruisci e analizza la UI senza eccezioni HIGH o CRITICAL
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash .github/scripts/trivy.sh
+          jq -e '[.Results[] | .Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL")] | length == 0' "$RUNNER_TEMP/trivy.json"
+          id=$(docker image inspect teswa-ui:scan -f '{{.Id}}')
+          test "$id" = "$(jq -r '.Metadata.ImageID' "$RUNNER_TEMP/trivy.json")"
+          echo "SCANNED_ID=$id" >> "$GITHUB_ENV"
+      - name: Prova ed esporta la stessa immagine
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --read-only --tmpfs /tmp \
+            --mount "type=bind,source=$SOURCE/ui/test,target=/app/test,readonly" \
+            "$SCANNED_ID" sh -ec '
+              test "$(id -u)" = 1000
+              node --test test/*.test.js
+              ffmpeg -v error -i public/voice/ti-ascolto.mp3 -af loudnorm /tmp/test.mp3
+              tar -czf /tmp/test.tar.gz -C /tmp test.mp3
+              tar -tzf /tmp/test.tar.gz | grep -Fx test.mp3
+            '
+          mkdir "$RUNNER_TEMP/export"
+          cd "$RUNNER_TEMP/export"
+          git -C "$SOURCE" rev-parse HEAD > revision.txt
+          echo "$SCANNED_ID" > image-id.txt
+          docker tag "$SCANNED_ID" "teswa-ui:$RELEASE-arm64"
+          docker save "teswa-ui:$RELEASE-arm64" | gzip -1 > ui.tar.gz
+          sha256sum ui.tar.gz > SHA256SUMS
+          cat revision.txt image-id.txt SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: teswa-ui-${{ inputs.release }}-arm64
+          path: ${{ runner.temp }}/export/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
