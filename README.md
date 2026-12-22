@@ -9,7 +9,7 @@ Il collegamento a WhatsApp è possibile grazie a **[WAHA (WhatsApp HTTP API)](ht
 un progetto di [DevLikeAPRO e dei suoi collaboratori](https://github.com/devlikeapro/waha).
 TESWA Personal fornisce l’interfaccia per il browser della Tesla.
 
-[Installa con Codex o Claude Code](#installa-con-codex-o-claude-code) · [Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Chiavi API](personal/README.md#chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
+[Installa con Codex o Claude Code](#installa-con-codex-o-claude-code) · [Come funziona WAHA e crediti](#integrazione-con-waha) · [Installazione](personal/README.md) · [Funzioni senza chiavi API](#funzioni-senza-chiavi-api) · [Come usare TESWA](personal/README.md#come-usare-teswa)
 
 [Sicurezza](SECURITY.md) · [Contribuire](CONTRIBUTING.md) · [Versioni](CHANGELOG.md)
 
@@ -48,6 +48,54 @@ Il software è fornito così com’è, senza garanzie di funzionamento, sicurezz
 o continuità del servizio. Le esclusioni di garanzia e le limitazioni di
 responsabilità previste dagli articoli 15–17 della [AGPL](LICENSE) valgono
 nei limiti consentiti dalla legge applicabile.
+
+## Funzioni senza chiavi API
+
+Puoi usare TESWA **senza un account OpenAI o Geoapify**. Alla prima installazione
+premi Invio per saltare uno o entrambi i campi. Le due chiavi sono indipendenti.
+Il wizard genera automaticamente la chiave interna di WAHA.
+
+| Funzione | Senza chiavi | Chiave richiesta |
+|---|:---:|---|
+| Leggere e scrivere messaggi con la tastiera | ✅ | Nessuna |
+| Aprire chat individuali e di gruppo | ✅ | Nessuna |
+| Registrare, inviare e ascoltare vocali WhatsApp | ✅ | Nessuna |
+| Visualizzare foto e inviare selfie | ✅ | Nessuna |
+| Reagire ai messaggi con emoji | ✅ | Nessuna |
+| Aprire una posizione in Google Maps | ✅ | Nessuna |
+| Usare l’assistente vocale | ❌ | OpenAI |
+| Dettare un messaggio e trascriverlo | ❌ | OpenAI |
+| Ascoltare la lettura dei messaggi di testo | ❌ | OpenAI |
+| Riassumere una conversazione | ❌ | OpenAI |
+| Migliorare automaticamente il testo dettato | ❌ | OpenAI |
+| Vedere l’anteprima della mappa nella chat | ❌ | Geoapify |
+
+Senza OpenAI i comandi AI restano nascosti. **Testo** serve per la dettatura.
+Per scrivere a mano tocca **Rispondi** e usa la tastiera. Per registrare un
+messaggio audio usa **Vocale**.
+
+### Come attivare o disattivare le chiavi dopo l’installazione
+
+1. Sul server, dalla cartella di TESWA, riapri il wizard con `./install.py`
+   per Cloudflare oppure `./install.py --local` per la modalità locale.
+   Usa la stessa modalità dell’installazione originale. Il comando `--update`
+   mantiene le chiavi esistenti senza chiederle di nuovo.
+2. Conferma le avvertenze. Premi Invio per conservare le impostazioni fino
+   a **Funzioni facoltative**. Per ciascun servizio scegli una delle azioni
+   seguenti nel campo nascosto del terminale.
+
+   | Azione | Cosa inserire |
+   |---|---|
+   | Attivare il servizio o sostituire la chiave | Incolla la nuova chiave e premi Invio. |
+   | Lasciare il servizio invariato | Premi solo Invio. |
+   | Rimuovere la chiave da TESWA e disattivare il servizio | Digita `-` e premi Invio. |
+
+3. Conferma il salvataggio e l’avvio con `s`. Quando i servizi sono pronti,
+   ricarica la pagina di TESWA.
+
+Consulta la [guida alle chiavi API](personal/README.md#chiavi-api) per crearle
+e verificare i costi. Inseriscile solo sul server, mai nella chat con l’assistente
+o nel browser dell’auto.
 
 ## Installa con Codex o Claude Code
 
