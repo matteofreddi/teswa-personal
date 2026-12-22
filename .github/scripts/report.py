@@ -1,0 +1,54 @@
+"""Publish package-level information only, never raw scanner output."""
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+
+def clean(value):
+    return re.sub(r"[^a-zA-Z0-9@_.,:+/ ~=-]", "?", str(value))[:160]
+
+
+def render(data, env):
+    target = env["TARGET"]
+    results = data.get("Results", [])
+    if not results or not any(r.get("Class") in ("os-pkgs", "lang-pkgs") for r in results):
+        raise ValueError("Inventario dei pacchetti mancante")
+    rows = set()
+    for result in results:
+        for item in result.get("Vulnerabilities") or []:
+            if item["Severity"] in ("HIGH", "CRITICAL"):
+                rows.add(tuple(item.get(key) or "" for key in
+                               ("Severity", "VulnerabilityID", "PkgName",
+                                "InstalledVersion", "FixedVersion")))
+    fixes = sum(bool(row[4]) for row in rows)
+    critical = sum(row[0] == "CRITICAL" for row in rows)
+    lines = [f"## {clean(target)} · {clean(env['ARCH'])}",
+             f"Commit `{clean(env['REVISION'])}`", ""]
+    for key in ("IMAGE", "IMAGE_ID", "IMAGE_DIGEST"):
+        if env.get(key):
+            lines.extend([f"{key} `{clean(env[key])}`", ""])
+    lines += [f"**{critical} critiche, {len(rows)-critical} alte. "
+              f"Per {fixes} segnalazioni è indicata una versione corretta.**", "",
+              "Conteggio per vulnerabilità, pacchetto e versione. "
+              "Il risultato riguarda i file o l’immagine esaminati su GitHub.", ""]
+    if rows:
+        lines += ["| Gravità | ID | Pacchetto | Versione | Correzione |",
+                  "|---|---|---|---|---|"]
+        ordered = sorted(rows, key=lambda row: (not row[4], row))
+        for row in ordered[:500]:
+            lines.append("| " + " | ".join(clean(x) or "—" for x in row) + " |")
+        if len(rows) > 500:
+            lines.append("\nTabella limitata a 500 righe, con priorità alle correzioni disponibili.")
+    return "\n".join(lines) + "\n", fixes, len(rows)
+
+
+if __name__ == "__main__":
+    text, fixes, count = render(json.loads(Path(sys.argv[1]).read_text()), os.environ)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+        out.write(text)
+    if count:
+        print(f"::warning::{count} segnalazioni HIGH/CRITICAL, {fixes} con correzione indicata.")
+    if fixes and (os.environ["TARGET"] == "sorgenti" or os.environ["GITHUB_EVENT_NAME"] == "schedule"):
+        sys.exit("Verificare i pacchetti aggiornabili nel riepilogo.")
