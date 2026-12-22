@@ -65,3 +65,51 @@ Il wizard aggiorna WAHA dai tag mobili `arm` e `latest`. I contenuti possono
 cambiare tra due esecuzioni anche a parità di versione di TESWA. Verifica
 le note di rilascio di WAHA e conserva un backup prima di aggiornare.
 L’audit npm riguarda le dipendenze della UI. Non analizza i pacchetti delle immagini Docker.
+
+## Controlli automatici su GitHub
+
+Apri **Actions → Sicurezza** e seleziona un’esecuzione. Il riepilogo riporta
+il commit, le immagini e le segnalazioni di gravità alta o critica, separate
+per pacchetto e versione. Lo stesso problema può comparire su più architetture.
+Non sommare i conteggi di ARM64 e AMD64.
+
+- **Gitleaks** controlla la cronologia Git disponibile sul runner. Una possibile
+  credenziale fa fallire il controllo. I risultati sensibili non vengono
+  stampati o allegati. Verifica in privato e revoca le chiavi esposte.
+- **Trivy** analizza il lockfile della UI e le immagini Linux ARM64 e AMD64.
+  Ricostruisce la UI e scarica WAHA e cloudflared. Non avvia i servizi per
+  analizzarli e non si connette alla tua installazione.
+- Le verifiche partono su push a main, tag di versione e pull request,
+  oltre a ogni lunedì alle 05:23 UTC. Da **Run workflow** puoi scegliere
+  main e specificare un tag come `v1.0.1` nel campo `release`. Il tag seleziona
+  i sorgenti per Trivy. Gitleaks continua a controllare la cronologia.
+
+**Un’esecuzione verde può contenere avvisi.** Le segnalazioni HIGH o CRITICAL
+con una versione corretta nel lockfile fanno fallire il controllo sorgenti.
+Per le immagini, i controlli su modifiche e quelli manuali mostrano avvisi.
+Il controllo settimanale fallisce anche per immagini con correzioni disponibili.
+Le segnalazioni senza correzione indicata restano nel riepilogo. Verifica
+l’impatto e la disponibilità di aggiornamenti presso il progetto interessato.
+
+### Confrontare con una installazione
+
+Una release identifica il codice. I tag mobili delle immagini e i pacchetti
+installati durante la build possono cambiare. Per controllare una versione
+in uso, confronta il codice e gli identificativi delle immagini con il
+riepilogo del workflow. Sul server il comando seguente legge solo nomi e
+identificativi dei container del progetto, senza scansionare file né
+stampare variabili d’ambiente. Per la modalità locale sostituisci il nome
+del progetto con `teswa-personal-local`.
+
+```sh
+docker ps -q --filter label=com.docker.compose.project=teswa-personal |
+  while read -r container; do
+    docker inspect --format '{{.Name}} {{.Image}}' "$container"
+  done
+```
+
+Confronta l’impronta dell’immagine con `IMAGE_ID` per la stessa architettura.
+Se differisce, la scansione su GitHub da sola non stabilisce lo stato di
+quella copia. Per la UI possono cambiare anche i soli metadati della build.
+Il workflow non controlla il sistema operativo del server, le configurazioni
+locali, i volumi o le sessioni WhatsApp e non applica patch automaticamente.

@@ -1,4 +1,5 @@
 """Publish package-level information only, never raw scanner output."""
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -29,11 +30,17 @@ def render(data, env):
     for key in ("IMAGE", "IMAGE_ID", "IMAGE_DIGEST"):
         if env.get(key):
             lines.extend([f"{key} `{clean(env[key])}`", ""])
-    lines += [f"**{critical} critiche, {len(rows)-critical} alte. "
-              f"Per {fixes} segnalazioni è indicata una versione corretta.**", "",
+    lines += [f"**CRITICAL {critical} · HIGH {len(rows)-critical} · "
+              f"Con correzione indicata {fixes}**", "",
               "Conteggio per vulnerabilità, pacchetto e versione. "
               "Il risultato riguarda i file o l’immagine esaminati su GitHub.", ""]
+    print(f"Risultati: CRITICAL={critical} HIGH={len(rows)-critical} FIXABLE={fixes}")
+    if env.get("IMAGE_ID"):
+        print("Immagine verificata:", clean(env["IMAGE_ID"]))
     if rows:
+        counts = Counter(clean(row[2]) for row in rows)
+        print("Pacchetti per numero di segnalazioni:",
+              ", ".join(f"{name} ({n})" for name, n in counts.most_common(15)))
         lines += ["| Gravità | ID | Pacchetto | Versione | Correzione |",
                   "|---|---|---|---|---|"]
         ordered = sorted(rows, key=lambda row: (not row[4], row))
