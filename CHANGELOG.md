@@ -1,5 +1,16 @@
 # Cronologia delle versioni
 
+## 1.1.1
+
+- Correzione di sicurezza per la UI su ARM64 e AMD64. La build installa le
+  dipendenze in una fase separata e aggiorna i pacchetti Alpine. L’immagine
+  finale conserva Node.js, FFmpeg e gli strumenti di backup, senza npm,
+  Corepack o Yarn.
+- Test della UI isolata, della conversione audio e degli archivi su entrambe
+  le architetture. [Scansioni Trivy e Gitleaks su GitHub](SECURITY.md#controlli-automatici-su-github).
+- Nessun cambiamento a WAHA. Il wizard completo continua ad aggiornare WAHA
+  dal registro a ogni riconfigurazione confermata.
+
 ## 1.1.0
 
 - [Installazione assistita](docs/AI-INSTALL.md) con Codex o Claude Code e
